@@ -1,8 +1,11 @@
 import { useState } from 'react';
-import { verifiedMatches, verifiedMatchHref } from '../../data/verified-matches';
+import { verifiedMatchHref } from '../../data/verified-matches';
 import { formatDate } from '../../lib/premier';
 import { AppLink } from '../ui/AppLink';
+import { archiveSummary } from '../../lib/match-explorer';
 import './match-board.css';
+
+const { matches } = archiveSummary;
 
 function Flaps({ score, previous }: { score: number; previous: number }) {
   const digits = String(score).padStart(2, '0');
@@ -17,18 +20,18 @@ function Flaps({ score, previous }: { score: number; previous: number }) {
 
 export function MatchBoard() {
   const [{ index, previous }, select] = useState({ index: 0, previous: 0 });
-  const match = verifiedMatches[index];
+  const match = matches[index];
   if (!match) return null;
-  const before = verifiedMatches[previous];
+  const before = matches[previous];
   function step(direction: number) {
     select(current => ({
       previous: current.index,
-      index: (current.index + direction + verifiedMatches.length) % verifiedMatches.length,
+      index: (current.index + direction + matches.length) % matches.length,
     }));
   }
   return <div className="match-board">
     <AppLink className="match-front-page" href={verifiedMatchHref(match)}>
-      <span>{index === 0 ? 'Última partida documentada' : 'Partida documentada'} <time dateTime={match.date}>{formatDate(match.date)}</time></span>
+      <span>{index === 0 ? 'Última nesta amostra' : 'Partida do arquivo'} <time dateTime={match.date}>{formatDate(match.date)}</time></span>
       <strong className="flap-score" aria-hidden="true">
         <Flaps score={match.shushScore} previous={before.shushScore} /><i>:</i>
         <Flaps score={match.opponentScore} previous={before.opponentScore} />
@@ -39,7 +42,7 @@ export function MatchBoard() {
     </AppLink>
     <div className="board-controls">
       <button type="button" aria-label="Partida anterior no marcador" onClick={() => step(-1)}>‹</button>
-      <span>{index + 1} / {verifiedMatches.length}</span>
+      <span>{index + 1} / {matches.length}</span>
       <button type="button" aria-label="Partida seguinte no marcador" onClick={() => step(1)}>›</button>
     </div>
     <span className="sr-only" role="status">{`SHUSH ${match.shushScore}, ${match.opponent} ${match.opponentScore}, ${match.map}.`}</span>

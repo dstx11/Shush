@@ -22,8 +22,7 @@ export function PlayerActions({ playerId, playerName, riotId }: { playerId: stri
   const share = async () => {
     const id = ++operation.current;
     setPending(true); setManual(''); setFeedback('A preparar a partilha…');
-    const url = new URL('/esports/valorant/roster', window.location.origin);
-    url.searchParams.set('player', playerId);
+    const url = new URL('/esports/valorant/roster/' + playerId, window.location.origin);
     const result = await shareUrl(url.href, `${playerName} — SHUSH`);
     if (!mounted.current || id !== operation.current) return;
     setPending(false);

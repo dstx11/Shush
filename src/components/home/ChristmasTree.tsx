@@ -1,3 +1,4 @@
+import { useSeason } from '../../seasonal/SeasonProvider';
 import { useQuietMotion } from '../../hooks/useQuietMotion';
 import { useEffect, useRef, useState } from 'react';
 import { getTreeVisit, type TreeVariant } from '../../lib/tree-visit';
@@ -164,6 +165,11 @@ export function ChristmasTree() {
   const [visit] = useState(getTreeVisit);
   const theme = visit.variant;
   const quiet = useQuietMotion();
+  const { year } = useSeason();
+  function rotate(step: number) {
+    rotation.current.offset += step * .23;
+    redraw.current();
+  }
   const [locallyPaused, setPaused] = useState(false);
   const paused = quiet || locallyPaused;
   const [lightsOn, setLightsOn] = useState(true);
@@ -531,7 +537,7 @@ export function ChristmasTree() {
     >
       <div className="winter-stage-top" aria-hidden="true">
         <span className="winter-stage-serial">UM PEQUENO MUNDO / SHUSH</span>
-        <span className="winter-status"><i /> NATAL 2026</span>
+        <span className="winter-status"><i /> NATAL {year}</span>
       </div>
       <canvas
         ref={canvasRef}
@@ -556,8 +562,7 @@ export function ChristmasTree() {
         onKeyDown={(event) => {
           if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
           event.preventDefault();
-          rotation.current.offset += event.key === 'ArrowRight' ? .23 : -.23;
-          redraw.current();
+          rotate(event.key === 'ArrowRight' ? 1 : -1);
         }}
       />
       <div className="winter-tree-title" aria-hidden="true">
@@ -567,8 +572,8 @@ export function ChristmasTree() {
       <div className="winter-stage-bottom">
         <span className="winter-scene-note">Cada visita, uma nova noite.</span>
         <div className="winter-tree-utilities">
-          <button className="winter-motion-toggle" type="button" aria-pressed={!lightsOn} onClick={() => setLightsOn(value => !value)}>
-            {lightsOn ? 'Luzes on' : 'Luzes off'}
+          <button className="winter-motion-toggle" type="button" aria-pressed={lightsOn} onClick={() => setLightsOn(value => !value)}>
+            Luzes
             <svg aria-hidden="true" focusable="false" width="10" height="10" viewBox="0 0 12 12" fill="currentColor"><path d="m6 0 1.6 4.4L12 6 7.6 7.6 6 12 4.4 7.6 0 6l4.4-1.6Z" /></svg>
           </button>
           <button className="winter-motion-toggle" type="button" disabled={quiet} onClick={() => setPaused(value => !value)} aria-pressed={paused}>
@@ -577,6 +582,8 @@ export function ChristmasTree() {
               {paused ? <path d="m1 0 7 5-7 5Z" /> : <path d="M0 0h2v10H0zM6 0h2v10H6z" />}
             </svg>
           </button>
+          <button type="button" className="winter-motion-toggle" onClick={() => rotate(-1)} aria-label="Rodar à esquerda">↶</button>
+          <button type="button" className="winter-motion-toggle" onClick={() => rotate(1)} aria-label="Rodar à direita">↷</button>
         </div>
       </div>
       <span className="winter-stage-caption" aria-hidden="true">FICA MAIS UM BOCADINHO.</span>

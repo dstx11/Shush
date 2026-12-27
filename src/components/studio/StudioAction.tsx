@@ -1,3 +1,4 @@
+import { ArrowIcon } from '../ui/ArrowIcon';
 import { useEffect, useRef, useState } from 'react';
 import type { VerifiedMatch } from '../../data/verified-matches';
 import type { CardSubject } from './CanvasStudio';
@@ -42,7 +43,7 @@ export function StudioAction(subject: Subject) {
   return <div className="share-card-action">
     <button ref={button} type="button" className="utility-button" aria-haspopup="dialog"
       aria-busy={status === 'loading'} aria-disabled={status === 'loading'} onClick={launch}>
-      {status === 'loading' ? 'A abrir estúdio…' : labels[subject.kind]} <span aria-hidden="true">↗</span>
+      {status === 'loading' ? 'A abrir estúdio…' : labels[subject.kind]} <ArrowIcon />
     </button>
     {status === 'error' && <p className="action-feedback" role="alert">Não foi possível abrir o estúdio. Tenta novamente.</p>}
     {studio && (subject.kind === 'match'

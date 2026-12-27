@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState,type PointerEvent} from 'react';
 import '../../styles/season-effects.css';
+import {useQuietMotion} from '../../hooks/useQuietMotion';
 import {players} from '../../data/players';
 import {lisbonDate} from '../../seasonal/calendar.mjs';
 import {useSeason} from '../../seasonal/SeasonProvider';
@@ -23,25 +24,41 @@ function DuoQueue(){
  </div>;
 }
 
+function remainingMs(){
+ const now=new Date();
+ const date=lisbonDate(now);
+ return date.month===12?Math.max(0,Date.UTC(date.year+1,0,1)-now.getTime()):0;
+}
 function NewYearCounter(){
- const getRemaining=()=>{
-  const date=lisbonDate();
-  if(date.month!==12)return 0;
-  return Math.max(0,Math.floor((Date.UTC(date.year+1,0,1)-Date.now())/1000));
- };
- const [remaining,setRemaining]=useState(getRemaining);
+ const stage=useRef<HTMLDivElement>(null);
+ const quiet=useQuietMotion();
+ const [show,setShow]=useState<boolean|null>(null);
+ const active=show??!quiet;
+ const [remaining,setRemaining]=useState(()=>Math.ceil(remainingMs()/1000));
  useEffect(()=>{
-  const update=()=>{if(!document.hidden)setRemaining(getRemaining());};
-  const timer=window.setInterval(update,1000);
+  const node=stage.current;
+  if(!node)return;
+  let timer=0,visible=typeof IntersectionObserver==='undefined';
+  const update=()=>{
+   window.clearTimeout(timer);
+   if(document.hidden)return;
+   const ms=remainingMs();
+   setRemaining(Math.ceil(ms/1000));
+   if(ms>0)timer=window.setTimeout(update,active&&visible?(ms%1000||1000):Math.min(ms,2_147_483_647));
+  };
+  const observer=visible?null:new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;update();});
+  observer?.observe(node);
   document.addEventListener('visibilitychange',update);
-  return()=>{window.clearInterval(timer);document.removeEventListener('visibilitychange',update);};
- },[]);
+  update();
+  return()=>{observer?.disconnect();window.clearTimeout(timer);document.removeEventListener('visibilitychange',update);};
+ },[active]);
  const days=Math.floor(remaining/86400),hours=Math.floor(remaining/3600)%24,mins=Math.floor(remaining/60)%60,secs=remaining%60;
- return <div className="season-counter" aria-label="Contagem decrescente até ao Ano Novo">
+ return <div ref={stage} className="season-counter" role="group" aria-label={remaining ? "Contagem decrescente até ao Ano Novo" : "Ano Novo"}>
   <span className="season-scene-kicker">SHUSH / NEXT ROUND</span>
   <div className="season-counter-orbit" aria-hidden="true"><span/><span/><span/></div>
   <strong className="season-counter-round">{remaining?'00':'01'}</strong>
-  <div className="season-counter-readout">{remaining?<><span>{String(days).padStart(2,'0')}<small>DIAS</small></span><span>{String(hours).padStart(2,'0')}<small>HORAS</small></span><span>{String(mins).padStart(2,'0')}<small>MIN</small></span><span>{String(secs).padStart(2,'0')}<small>SEG</small></span></>:<strong>ROUND 01 / LET'S GO</strong>}</div>
+  {remaining>0 && <button type="button" className="utility-button" aria-expanded={active} onClick={()=>setShow(!active)}>{active?'Ocultar contagem':'Mostrar contagem'}</button>}
+  <div className="season-counter-readout" role="timer" aria-live="off">{remaining ? !active ? <strong>1 de janeiro · 00h00 em Lisboa</strong> : <><span>{String(days).padStart(2,'0')}<small>DIAS</small></span><span>{String(hours).padStart(2,'0')}<small>HORAS</small></span><span>{String(mins).padStart(2,'0')}<small>MIN</small></span><span>{String(secs).padStart(2,'0')}<small>SEG</small></span></>:<strong>ROUND 01 / LET'S GO</strong>}</div>
  </div>;
 }
 function IncognitoScene(){

@@ -16,7 +16,11 @@ export function HomePage() {
   }
   return <>
     <CoreHero />
-    {id !== 'base' && <Suspense fallback={null}><SeasonFeature /></Suspense>}
+    {id !== 'base' && (
+      <Suspense fallback={<div aria-hidden="true" style={{ minHeight: 'clamp(488px, 65svh, 760px)' }} />}>
+        <SeasonFeature />
+      </Suspense>
+    )}
     <HomeHub />
     <SignalSection />
   </>;

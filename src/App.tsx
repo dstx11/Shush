@@ -68,8 +68,8 @@ function SeasonApp({ initialPage, initialPath }: AppProps) {
                 <Route path="/esports/valorant" element={<Navigate to="/esports/valorant/premier" replace />} />
                 <Route path="/esports/valorant/results" element={<Navigate to="/esports/valorant/premier#verified-results" replace />} />
                 <Route path="/esports/valorant/tournaments" element={<Navigate to="/esports/valorant/premier#verified-results" replace />} />
-                <Route path="/content/more" element={<Navigate to="/content" replace />} />
-                <Route path="/content/th0maz7" element={<Navigate to="/content" replace />} />
+                <Route path="/content/more" element={<Navigate to="/content#creator-more" replace />} />
+                <Route path="/content/th0maz7" element={<Navigate to="/content#creator-th0maz7" replace />} />
                 <Route path="/company/partners" element={<Navigate to="/company#partners" replace />} />
                 <Route path="/company/contact" element={<Navigate to="/company" replace />} />
 

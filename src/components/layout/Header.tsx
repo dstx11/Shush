@@ -33,7 +33,7 @@ export function Header() {
     });
     resize.observe(toggle);
     const unlock = lockPageScroll();
-    const background = [document.getElementById('main-content'), document.querySelector('footer')];
+    const background = [document.getElementById('main-content'), document.querySelector<HTMLElement>('.shush-footer'), document.querySelector<HTMLElement>('.season-preview-toolbar'), document.querySelector<HTMLElement>('.skip-link')];
     const inertStates = background.map((element) => element?.inert ?? false);
     background.forEach((element) => { if (element) element.inert = true; });
     // The panel has committed: focus it now so a queued frame cannot override
@@ -106,7 +106,7 @@ export function Header() {
           ))}
         </div>
 
-        <div className="lux-utilities"><AppLink href="/esports/valorant/premier" className="lux-competition" aria-label="Premier: partidas verificadas">
+        <div className="lux-utilities"><AppLink href="/esports/valorant/premier" className="lux-competition" aria-label="Ver partidas do Premier">
           <span>Premier / Arquivo</span>
           <strong>Ver partidas ↗</strong>
         </AppLink></div>
@@ -115,7 +115,7 @@ export function Header() {
           ref={menuButtonRef}
           className="lux-menu-toggle"
           type="button"
-          aria-label={isOpen ? 'Fechar navegação' : 'Abrir navegação'}
+          aria-label={isOpen ? 'Fechar navegação' : 'Menu de navegação'}
           aria-expanded={isOpen}
           aria-controls="mobile-navigation"
           onClick={() => setIsOpen((value) => !value)}

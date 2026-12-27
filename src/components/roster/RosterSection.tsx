@@ -1,3 +1,4 @@
+import { StudioAction } from '../studio/StudioAction';
 import {PlayerActions} from './PlayerActions';
 import {PlayerDossier} from './PlayerDossier';
 import {TrackerButton} from './TrackerButton';
@@ -59,16 +60,6 @@ export function RosterSection() {
     }, { replace: true, preventScrollReset: true });
   }, [setParams, selectedIndex, params]);
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (!/^[1-7]$/.test(event.key) || event.altKey || event.ctrlKey || event.metaKey || event.repeat ||
-          document.querySelector('dialog[open]') || (event.target instanceof Element &&
-          event.target.closest('input, textarea, select, [contenteditable="true"]'))) return;
-      selectPlayer(Number(event.key) - 1);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectPlayer]);
-  useEffect(() => {
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     if (connection?.saveData) return;
     const preload = window.setTimeout(() => {
@@ -96,7 +87,6 @@ export function RosterSection() {
         </div>
 
         <div className="player-stage">
-
 
         <div className="character-select">
           <p className="sr-only" role="status">Jogador selecionado: {selectedPlayer.displayName}.</p>
@@ -129,12 +119,42 @@ export function RosterSection() {
               </div>
             </div>
 
-                    <div className="player-selector"><div className="player-selector-heading"><span>{allPlayersVisible ? 'Todos à vista' : 'Desliza para explorar'}</span><button className="utility-button" type="button" aria-label="Ver os 7 jogadores" aria-pressed={allPlayersVisible} aria-controls="player-options" onClick={() => setAllPlayersVisible(value => !value)}>Ver os 7 <span aria-hidden="true">{allPlayersVisible ? '-' : '+'}</span></button></div><div ref={stripRef} id="player-options" className={`character-strip${allPlayersVisible ? ' is-expanded' : ''}`} role="group" aria-label="Selecionar jogador">
+            <div key={`copy-${selectedPlayer.id}`} className="character-copy">
+              <div className="player-file-heading"><span className="section-kicker">Ficheiro do jogador</span><span className="mono">#{selectedPlayer.number}</span></div><h3>Perfil competitivo</h3>
+
+              {competitiveProfile ? (
+                <div className="competitive-profile">
+                  <dl className="competitive-identity">
+                    <div>
+                      <dt>Riot ID</dt>
+                      <dd>{competitiveProfile.riotId}</dd>
+                    </div>
+                  </dl>
+                  <TrackerButton href={competitiveProfile.trackerUrl} playerName={selectedPlayer.displayName} />
+                  <PlayerActions key={selectedPlayer.id} playerId={selectedPlayer.id} playerName={selectedPlayer.displayName} riotId={competitiveProfile.riotId} />
+                </div>
+              ) : <p className="competitive-note">Perfil competitivo ainda não publicado.</p>}
+
+              <StudioAction kind="player" player={selectedPlayer} />
+              <button type="button" className="utility-button player-dossier-control" onClick={()=>setDossierOpen(true)}>Abrir dossier de {selectedPlayer.displayName} <ArrowIcon/></button>
+
+              {selectedPlayer.creatorUrl ? (
+                <AppLink href={selectedPlayer.creatorUrl} target="_blank" rel="noreferrer" className="editorial-link">
+                  {selectedPlayer.creatorType === 'twitch' ? 'Ver na Twitch' : 'Ver no YouTube'} <span aria-hidden="true"><ArrowIcon /></span>
+                </AppLink>
+              ) : null}
+
+            </div>
+
+            <div className="player-selector"><div className="player-selector-heading"><span>{allPlayersVisible ? 'Todos à vista' : 'Desliza para explorar'}</span><button className="utility-button" type="button" aria-label="Ver os 7 jogadores" aria-pressed={allPlayersVisible} aria-controls="player-options" onClick={() => setAllPlayersVisible(value => !value)}>Ver os 7 <span aria-hidden="true">{allPlayersVisible ? '-' : '+'}</span></button></div><div ref={stripRef} id="player-options" className={`character-strip${allPlayersVisible ? ' is-expanded' : ''}`} role="group" aria-label="Selecionar jogador">
           {players.map((player, index) => {
             return (
               <div key={player.id} className={`player-select-card${index === selectedIndex ? ' is-active' : ''}`}>
                 <button type="button" className="player-card-select" aria-label={player.displayName} aria-pressed={index === selectedIndex} aria-controls="selected-player" onClick={() => selectPlayer(index)} onKeyDown={(event) => {
-                  const target = event.key === 'ArrowRight' ? (index + 1) % players.length : event.key === 'ArrowLeft' ? (index - 1 + players.length) % players.length : event.key === 'Home' ? 0 : event.key === 'End' ? players.length - 1 : -1;
+                  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.nativeEvent.isComposing) return;
+                  const numeric = /^[1-7]$/.test(event.key);
+                  if (numeric && event.repeat) return;
+                  const target = numeric ? Number(event.key) - 1 : event.key === 'ArrowRight' ? (index + 1) % players.length : event.key === 'ArrowLeft' ? (index - 1 + players.length) % players.length : event.key === 'Home' ? 0 : event.key === 'End' ? players.length - 1 : -1;
                   if (target < 0) return;
                   event.preventDefault();
                   selectPlayer(target);
@@ -152,52 +172,21 @@ export function RosterSection() {
           })}
         </div></div>
 
-          <div className="character-controls"><span className="mono">{String(selectedIndex + 1).padStart(2, '0')} / {String(players.length).padStart(2, '0')}</span><details className="roster-shortcuts"><summary>Atalhos</summary><p><kbd>1–7</kbd> selecionar jogador<br /><kbd>← →</kbd> percorrer as opções em foco<br />Desliza sobre a fotografia no telemóvel.</p></details>
+          <div className="character-controls"><span className="mono">{String(selectedIndex + 1).padStart(2, '0')} / {String(players.length).padStart(2, '0')}</span><details className="roster-shortcuts"><summary>Atalhos</summary><p><kbd>1–7</kbd> selecionar com foco nos retratos<br /><kbd>← →</kbd> percorrer as opções em foco<br />Desliza sobre a fotografia no telemóvel.</p></details>
             <button type="button" className="selector-replay" onClick={() => setReplayCycle(cycle => cycle + 1)} aria-label="Rever entrada do jogador">Rever entrada</button>
+            <div className="roster-pair">
             <button type="button" onClick={selectPrevious} aria-label="Jogador anterior">
               <span aria-hidden="true">←</span>
             </button>
             <button type="button" onClick={selectNext} aria-label="Jogador seguinte">
               <span aria-hidden="true">→</span>
             </button>
-          </div>
-
-            <div key={`copy-${selectedPlayer.id}`} className="character-copy">
-              <div className="player-file-heading"><span className="section-kicker">Ficheiro do jogador</span><span className="mono">#{selectedPlayer.number}</span></div><h3>Perfil competitivo</h3>
-
-
-              {competitiveProfile ? (
-                <>
-
-                <div className="competitive-profile">
-                  <dl className="competitive-identity">
-                    <div>
-                      <dt>Riot ID</dt>
-                      <dd>{competitiveProfile.riotId}</dd>
-                    </div>
-                  </dl>
-                  <TrackerButton href={competitiveProfile.trackerUrl} playerName={selectedPlayer.displayName} />
-                  <PlayerActions key={selectedPlayer.id} playerId={selectedPlayer.id} playerName={selectedPlayer.displayName} riotId={competitiveProfile.riotId} />
-                </div>
-                </>
-              ) : <p className="competitive-note">Perfil competitivo ainda não publicado.</p>}
-
-              <button type="button" className="utility-button player-dossier-control" onClick={()=>setDossierOpen(true)}>Abrir dossier de {selectedPlayer.displayName} <ArrowIcon/></button>
-
-
-              {selectedPlayer.creatorUrl ? (
-                <AppLink href={selectedPlayer.creatorUrl} target="_blank" rel="noreferrer" className="editorial-link">
-                  {selectedPlayer.creatorType === 'twitch' ? 'Ver na Twitch' : 'Ver no YouTube'} <span aria-hidden="true"><ArrowIcon /></span>
-                </AppLink>
-              ) : null}
-
             </div>
+          </div>
 
           </article>
 
-
         </div>
-        <p className="player-selection-footer"><span className="strip-explore">Explora os 7 jogadores <span aria-hidden="true">↔</span></span></p>
         </div>
       </div>
       {dossierOpen&&<PlayerDossier player={selectedPlayer} onClose={()=>{setDossierOpen(false);requestAnimationFrame(()=>document.querySelector<HTMLButtonElement>(".player-dossier-control")?.focus({preventScroll:true}));}} onPrevious={selectPrevious} onNext={selectNext}/>}

@@ -17,7 +17,7 @@
 .shush-root[data-season="christmas"] .winter-tree-title strong{ color: #f3d6a1; font: italic 400 clamp(1.2rem,2vw,1.9rem)/1.3 var(--font-heading); }
 .shush-root[data-season="christmas"] .winter-stage-bottom{ position: absolute; bottom: 1.2rem; left: 1.4rem; right: 1.4rem; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: .7rem; }
 .shush-root[data-season="christmas"] .winter-scene-note{ max-width: 12ch; color: #b2c0b4; font: italic .77rem/1.5 var(--font-heading); }
-.shush-root[data-season="christmas"] .winter-tree-utilities{ display: flex; gap: .35rem; }
+.shush-root[data-season="christmas"] .winter-tree-utilities{ display: flex; flex-wrap:wrap; gap:.3rem; justify-content:center; }
 .shush-root[data-season="christmas"] .winter-motion-toggle{ display: inline-flex; align-items: center; justify-content: center; gap: .25rem; white-space: nowrap; min-height: 2.5rem; padding: .5rem .75rem; border: 1px solid #b1a27b66; border-radius: 999px; color: #e7dcc4; background: #0d1b1dc9; font: 500 .65rem/1.3 var(--font-ui); transition: color .2s,background .2s; }
 .shush-root[data-season="christmas"] .winter-motion-toggle:is(:hover,:focus-visible){ background: #2c4034; color: #fff2ce; }
 .shush-root[data-season="christmas"] .winter-motion-toggle svg{ flex: none; }
@@ -162,4 +162,12 @@
  .shush-root[data-season="christmas"] .map-performance-row{ grid-template-columns: minmax(0,1fr) auto; }
  .shush-root[data-season="christmas"] .map-performance-row > *{ min-width: 0; }
  .shush-root[data-season="christmas"] .partner-content{ grid-template-columns: minmax(0,1fr); }
+}
+
+.winter-tree-utilities .winter-motion-toggle[aria-label]{min-width:44px;font-size:1.15rem}
+.shush-root[data-season="christmas"] .winter-motion-toggle:first-child[aria-pressed=true]{background:#e4cbaa;color:#251a2e}
+@media(max-width:767px){
+ .shush-root[data-season="christmas"] .winter-scene-note{display:none}
+ .shush-root[data-season="christmas"] .winter-tree-utilities{width:100%;justify-content:center}
+ .shush-root[data-season="christmas"] .winter-motion-toggle[aria-label]{font-size:1.15rem;padding-inline:.35rem}
 }

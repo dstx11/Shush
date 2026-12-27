@@ -1,3 +1,4 @@
+import { SignatureInk } from '../ui/SignatureIntro';
 import { SceneLight } from '../motion/SceneLight';
 import { useState, type CSSProperties } from 'react';
 import { AppLink } from '../ui/AppLink';
@@ -23,15 +24,21 @@ export function CoreHero() {
       </div>
       <div className="campaign-caption shell">
         <div className="campaign-title">
-          <p className="section-kicker">{id === 'base' ? 'VALORANT  /  PORTUGAL' : theme.label}</p>
+          <p className="section-kicker">VALORANT / PORTUGAL</p>
           <h1 id="hero-title">{id === 'base' ? <>Sem barulho.<br /><em>Só rounds.</em></> : <>{theme.title[0]}<br /><em>{theme.title[1]}</em></>}</h1>
           {id !== 'base' && <p className="campaign-lead">{theme.lead}</p>}
-          <Button href="/esports/valorant/roster">Conhecer o roster</Button>
+          <div className="cover-links">
+            <Button href={`/esports/valorant/roster?player=${cover.id}`}>Perfil de {cover.displayName}</Button>
+            <AppLink className="team-link" href="/esports/valorant/roster">Ver os sete</AppLink>
+          </div>
         </div>
-        <AppLink href={`/esports/valorant/roster?player=${cover.id}`} className="campaign-credit" aria-label={`Abrir perfil de ${cover.displayName}`}>
+        <div className="campaign-byline">
+          <a className="replay-signature" href="/?intro=1"><SignatureInk id="cover-ink" />Rever apresentação</a>
+          <AppLink href={`/esports/valorant/roster?player=${cover.id}`} className="campaign-credit" aria-label={`Abrir perfil de ${cover.displayName}`}>
           <span>CAMISOLA {cover.number}</span><strong>{cover.displayName} <ArrowIcon /></strong>
           <small>{cover.roles.join(' / ')}</small>
-        </AppLink>
+          </AppLink>
+        </div>
       </div>
     </div>
     <div className="campaign-index shell">

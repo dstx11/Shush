@@ -1,3 +1,5 @@
+import routes from '../src/data/routes.json' with { type: 'json' };
+import { pageFile, checkRenderedLinks } from './check-rendered-links.mjs';
 import { access, readFile, readdir } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import { join } from 'node:path';
@@ -6,12 +8,8 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = join(root, 'dist');
 
-const routeFiles = [
-  ['esports/valorant/premier.html', 'https://shush.pt/esports/valorant/premier', 'VALORANT Premier: partidas e resultados — SHUSH'],
-  ['esports/valorant/roster.html', 'https://shush.pt/esports/valorant/roster', 'Jogadores de VALORANT — SHUSH'],
-  ['content.html', 'https://shush.pt/content', 'Creators: More e Th0maz — SHUSH'],
-  ['company.html', 'https://shush.pt/company', 'Sobre a SHUSH — A equipa e a nossa história'],
-];
+const routeFiles = Object.entries(routes).filter(([path]) => path !== '/')
+  .map(([path, meta]) => [pageFile(path), 'https://shush.pt' + path, meta.title, meta.page]);
 
 const requiredFiles = [
   'index.html',
@@ -23,8 +21,6 @@ const requiredFiles = [
   'og-shush.png',
   'assets/brand/favicon.png',
   'assets/brand/shush-logo.webp',
-  'assets/jersey/frontjersey.webp',
-  'assets/jersey/backjersey.webp',
   ...routeFiles.map(([path]) => path),
 ];
 
@@ -68,7 +64,7 @@ const robots = await readText('robots.txt');
 const sitemap = await readText('sitemap.xml');
 
 expect(index, '<h1', 'prerendered Home heading');
-if (!['Sem barulho.','O nome é SHUSH.','O lobby ainda','Mudou o ano.','Hoje ninguém joga','Há duos','Deixámos pistas.','Só mais uma.','Há passos.'].some(value => index.includes(value))) failures.push('Missing seasonal Home content');
+if (!['Sem barulho.','O nome é SHUSH.','O lobby ainda','Muda o ano.','Hoje ninguém joga','Há duos','Deixámos pistas.','Só mais uma.','Há passos.'].some(value => index.includes(value))) failures.push('Missing seasonal Home content');
 expect(index, '<html lang="pt-PT">', 'index.html lang');
 expect(index, '<meta name="robots" content="index,follow,max-image-preview:large"', 'index.html robots');
 expect(index, 'property="og:image" content="https://shush.pt/og-shush.png"', 'absolute OG image');
@@ -81,10 +77,9 @@ if (/rel="preload" as="image" href="\/assets\/avatars\//.test(index)) failures.p
 expect(notFound, '<meta name="robots" content="noindex,nofollow"', '404 noindex');
 expect(notFound, '<title>404 — SHUSH</title>', '404 title');
 
-for (const [path, canonical, title] of routeFiles) {
+for (const [path, canonical, title, pageEntry] of routeFiles) {
   const html = await readText(path);
   expect(html, '<h1', `${path} prerendered heading`);
-  const pageEntry = ({'content.html':'ContentPage','company.html':'AboutPage','esports/valorant/roster.html':'RosterPage','esports/valorant/premier.html':'PremierPage'})[path];
   for (const css of manifest['src/pages/'+pageEntry+'.tsx']?.css ?? []) {
     expect(html, 'href="/'+css+'"', `${path} static route CSS`);
   }
@@ -128,15 +123,11 @@ for (const policy of [
 expect(robots, 'Sitemap: https://shush.pt/sitemap.xml', 'robots sitemap');
 
 
-for (const url of [
-  'https://shush.pt/',
-  'https://shush.pt/esports/valorant/premier',
-  'https://shush.pt/esports/valorant/roster',
-  'https://shush.pt/content',
-  'https://shush.pt/company',
-]) {
+for (const path of Object.keys(routes)) {
+  const url = 'https://shush.pt' + path;
   expect(sitemap, `<loc>${url}</loc>`, `sitemap route ${url}`);
 }
+failures.push(...await checkRenderedLinks(dist));
 
 // Audit the built HTML, so crawler metadata cannot silently diverge from React.
 const seenDescriptions = new Set();
@@ -169,16 +160,6 @@ for (const file of ['index.html', ...routeFiles.map(([path]) => path)]) {
 }
 if ([...sitemap.matchAll(/<loc>/g)].length !== routeFiles.length + 1) failures.push('Sitemap contains unexpected URLs');
 
-if (failures.length) {
-  console.error('Distribution validation failed:');
-  for (const failure of failures) console.error(`- ${failure}`);
-  process.exit(1);
-}
-
-console.log(
-  `Distribution validation passed (${requiredFiles.length} required files + route metadata + redirects + security checks).`,
-);
-
 async function readText(path) {
   try {
     return await readFile(join(dist, path), 'utf8');
@@ -204,3 +185,13 @@ expectAbsent(headers, 'fonts.gstatic.com', 'unused external font permission');
 for (const file of await readdir(dist, { recursive: true })) {
   if (/(^|[/\\])(\.env(?:\.[^/\\]*)?|\.git|node_modules)([/\\]|$)|\.(map|pem|key|p12|pfx)$/i.test(file)) throw new Error(`Private or debugging file in deployment: ${file}`);
 }
+
+if (failures.length) {
+  console.error('Distribution validation failed:');
+  for (const failure of failures) console.error(`- ${failure}`);
+  process.exit(1);
+}
+
+console.log(
+  `Distribution validation passed (${requiredFiles.length} required files + route metadata + redirects + security checks).`,
+);

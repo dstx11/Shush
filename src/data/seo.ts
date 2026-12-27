@@ -1,8 +1,7 @@
-import { routeMetadata, siteUrl } from './meta';
+import { routeMetadata, siteUrl, type RouteMetadata } from './meta';
 
 // One source for the build-time document and subsequent client navigation.
-export function pageSchema(path: string) {
-  const metadata = routeMetadata[path];
+export function pageSchema(path: string, metadata: RouteMetadata = routeMetadata[path]) {
   if (!metadata) return [];
   const url = `${siteUrl}${path === '/' ? '' : path}`;
   const name = metadata.title;

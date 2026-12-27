@@ -136,3 +136,5 @@ html .season-feature-environment i{animation:season-particle-wander 9s ease-in-o
  @keyframes season-wave-drift{to{transform:translateX(5%)}}
  @keyframes season-tracks-shift{to{opacity:.3;transform:translateX(10px) rotate(var(--track-r))}}
 @media(max-width:767px){.season-duo-link{grid-template-columns:minmax(0,1fr) 50px minmax(0,1fr);padding:.7rem .5rem}.season-duo-link>span{font-size:.6rem}.season-feature-mark{font-size:.48rem}.season-hidden-progress{font-size:.58rem}}
+
+.season-counter button{position:relative;z-index:1;justify-self:start;min-height:44px}

@@ -1,3 +1,4 @@
+import routes from '../src/data/routes.json' with { type: 'json' };
 import {gzipSync} from 'node:zlib';
 import {readFileSync,readdirSync} from 'node:fs';
 import {join} from 'node:path';
@@ -28,9 +29,11 @@ if(christmasCss>10.5*1024)failures.push('Lazy Christmas stylesheet exceeds 10.5 
 // Combined route-lazy CSS includes SHUSH LAB and Home-only worldbuilding scenes; startup remains independently capped.
 // Separate roster, Christmas and seasonal scenes are deferred; they are not simultaneous startup CSS.
 if(css>45*1024)failures.push('Combined CSS exceeds 45 kB gzip');
-for (const name of ['RosterPage', 'PremierPage', 'ContentPage', 'DropPage', 'AboutPage']) {
+for (const {page: name} of Object.values(routes)) {
   const route = manifest['src/pages/'+name+'.tsx'];
-  const size = sum((route?.css ?? []).map(path => join(dist,path)));
+  if (!route?.css?.length) throw new Error('Missing page or stylesheet: '+name);
+  const size = sum(route.css.map(path => join(dist,path)));
+  console.log(name+' CSS: '+kb(size)+' KiB gzip');
   const limit=name==='RosterPage'?5.5:3;
   if(size>limit*1024)failures.push(name+' CSS exceeds '+limit+' kB gzip');
 }

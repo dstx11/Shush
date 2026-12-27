@@ -82,7 +82,7 @@
   .campaign-title{max-width:68%}
   .campaign-title h1{font-size:clamp(2.4rem,10vw,4.3rem);margin-block:.55rem 1rem}
 
-  .campaign-credit{padding:0;text-align:right;max-width:30%;margin-bottom:.25rem}
+  .campaign-byline{max-width:30%}.campaign-credit{padding:0;text-align:right;margin-bottom:.25rem}
   .campaign-credit strong{font-size:clamp(1.4rem,6vw,2.4rem)}
   .campaign-credit small{font-size:.8125rem}
   .campaign-credit svg,.campaign-frame svg,.campaign-discover{display:none}
@@ -110,3 +110,14 @@
 }
 .scene-silk[data-fallback=true][data-active=true] { animation-play-state: running; }
 @keyframes silk-drift { to { transform: scale(1.05) translateX(.6%); } }
+
+.cover-links{display:flex;align-items:center;gap:0 1.25rem;flex-wrap:wrap}
+.team-link,.replay-signature{font:500 .875rem var(--font-ui);text-underline-offset:.25rem;color:inherit;min-height:44px;display:inline-flex;align-items:center}
+.campaign-byline{display:grid;justify-items:end;min-width:0}
+.replay-signature{flex-direction:column;justify-content:center;text-align:right;align-items:end;gap:.45rem;color:#ecdeef;font-size:.8125rem;text-shadow:0 1px 5px #100b16}
+.replay-signature .signature-script{width:min(14rem,22vw);margin:0;pointer-events:none}
+[data-quiet-motion] .replay-signature{display:none}
+@media (max-width:767px){
+ .replay-signature{font-size:.75rem;margin-bottom:1rem}
+ .cover-links .site-button{font-size:.875rem;padding-inline:.9rem}
+}

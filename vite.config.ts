@@ -1,7 +1,7 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
-import { defaultMetadata, routeMetadata, siteUrl } from './src/data/meta';
+import { defaultMetadata, profileMetadata, routeMetadata, siteUrl } from './src/data/meta';
 import { players } from './src/data/players';
 import { activePremierSeason } from './src/data/season';
 import { validateStaticData } from './src/lib/validate-data';
@@ -48,7 +48,7 @@ function staticRouteMetadata(): Plugin {
           ? indexAsset.source
           : new TextDecoder().decode(indexAsset.source);
 
-      for (const [route, metadata] of Object.entries(routeMetadata)) {
+      for (const [route, metadata] of Object.entries({ ...routeMetadata, ...profileMetadata })) {
         // Generate Home from the same metadata as all other pages.
 
         const canonical = `${siteUrl}${route === '/' ? '' : route}`;

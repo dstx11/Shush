@@ -1,17 +1,10 @@
+import routes from '../src/data/routes.json' with { type: 'json' };
 import { readdir, readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const canonicalRoutes = new Set([
-  '/',
-  '/esports/valorant/premier',
-  '/esports/valorant/roster',
-  '/content',
-  '/products/jersey',
-  '/company',
-]);
-
+const canonicalRoutes = new Set(Object.keys(routes));
 const files = (await walk(join(root, 'src'))).filter((path) =>
   ['.ts', '.tsx'].includes(extname(path)),
 );
