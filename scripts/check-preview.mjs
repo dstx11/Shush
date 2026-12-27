@@ -15,6 +15,9 @@ if (!base || new URL(base).protocol !== 'https:') throw new Error('Pass an HTTPS
 const production = new URL(base).hostname === 'shush.pt';
 const routes = [...Object.keys(destinations), ...await profileRoutes(fileURLToPath(new URL('../dist/', import.meta.url)))];
 const localIndex = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
+const studioLocal = await readFile(new URL('../dist/silencio/index.html', import.meta.url), 'utf8');
+const studioEntry = studioLocal.match(/<script[^>]+src="([^"]+)"/)?.[1];
+assert.ok(studioEntry, 'studio entry script must exist');
 const entry = localIndex.match(/<script[^>]+src="([^"]+)"/)?.[1];
 assert.ok(entry, 'production entry script must exist');
 
@@ -28,7 +31,12 @@ for (let attempt = 0; attempt < 20; attempt++) {
   try {
     const response = await get('/');
     const html = await response.text();
-    if (response.status === 200 && html.includes(`src="${entry}"`)) { ready = true; break; }
+    if (response.status === 200 && html.includes(`src="${entry}"`)) {
+      // The app hash can be unchanged when only the studio was edited.
+      const studio = await get('/silencio/');
+      const editor = await studio.text();
+      if (studio.ok && editor.includes(`src="${studioEntry}"`)) { ready = true; break; }
+    }
     assert.ok(![401, 403, 429].includes(response.status), `Preview access refused: ${response.status}`);
   } catch (error) {
     if (error instanceof assert.AssertionError) throw error;
@@ -53,7 +61,6 @@ const studioResponse = await get('/silencio/');
 assert.equal(studioResponse.status, 200, 'poster studio');
 checkSecurity(studioResponse);
 const studioPage = await studioResponse.text();
-const studioLocal = await readFile(new URL('../dist/silencio/index.html', import.meta.url), 'utf8');
 assert.ok(studioPage.includes('name="robots" content="noindex,follow"'));
 for (const [, asset] of studioLocal.matchAll(/(?:src|href)="(\/assets\/[^"]+\.(?:js|css))"/g)) {
   assert.ok(studioPage.includes(asset), 'poster studio asset differs from the current build');

@@ -681,8 +681,10 @@ function resize() {
   wake();
 }
 function ui() {
+  // Start with the player's own HTML on slow connections. React restores
+  // the interactive ?player= URL once the roster bundle is ready.
   $('#back').href =
-    selected === 7 ? '/esports/valorant/roster' : '/esports/valorant/roster?player=' + people[selected].id;
+    selected === 7 ? '/esports/valorant/roster' : '/esports/valorant/roster/' + people[selected].id;
   document.documentElement.dataset.reduced = String(quiet);
   toggle.setAttribute('aria-pressed', String(quiet));
   toggle.title = quiet ? 'Ativar movimento' : 'Reduzir movimento';

@@ -22,7 +22,7 @@ test('poster studio keeps all seven players reachable at every size', async ({ p
   await selector.nth(2).focus();
   await page.keyboard.press('End');
   await expect(selector.last()).toBeFocused();
-  await expect(page.locator('#back')).toHaveAttribute('href', roster + '?player=catty');
+  await expect(page.locator('#back')).toHaveAttribute('href', roster + '/catty');
   await page.locator('#all').click();
   await expect(page.locator('#light')).toBeDisabled();
   await page.keyboard.press('Escape');
@@ -60,7 +60,12 @@ test('open a player from the dossier, fix the lighting and download both posters
     expect(data.length).toBeGreaterThan(100000);
   }
   await page.locator('#all').click();
-  await page.locator('#back').click();
+  const [profile] = await Promise.all([
+    page.waitForResponse((response) => response.request().isNavigationRequest() && response.url().endsWith(roster + '/more')),
+    page.locator('#back').click(),
+  ]);
+  expect(await profile.text()).toContain('id="selected-player-name">More</h2>');
+  await expect(page).toHaveURL(new RegExp('/roster[?]player=more$'));
   await expect(page.locator('#selected-player-name')).toHaveText('More');
 });
 
