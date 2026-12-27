@@ -100,6 +100,8 @@
   .campaign-byline{grid-area:2/2;align-self:center}.campaign-credit{padding:0;text-align:right;margin-bottom:.25rem}
   .campaign-credit strong{font-size:clamp(1.25rem,6vw,2.4rem)}
   .campaign-credit>span{font-size:.68rem;letter-spacing:0}.campaign-credit small{display:none}
+}
+@media(max-width:767px){
   .campaign-credit svg,.campaign-frame svg,.campaign-discover{display:none}
   .campaign-index{display:block}.campaign-frames{width:100%}
   .campaign-frame{padding:.65rem .25rem;gap:.4rem}

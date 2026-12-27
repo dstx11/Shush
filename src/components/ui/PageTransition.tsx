@@ -67,9 +67,9 @@ export function PageTransition({ children }: { children: ReactNode }) {
       document.getElementById('main-content')?.focus({ preventScroll: true });
       return;
     }
-    // Preserve reading position and keyboard interaction during slow startup.
-    if (!from && ((!hash && window.scrollY > 0) ||
-        (focused !== document.body && focused !== document.getElementById('main-content')))) return;
+    // On startup the parent will restore focus from the static document.
+    // Only an explicit fragment should move focus before that handoff.
+    if (!from && (!hash || (focused !== document.body && focused !== document.getElementById('main-content')))) return;
     let anchor = hash.slice(1);
     try {
       anchor = decodeURIComponent(anchor);

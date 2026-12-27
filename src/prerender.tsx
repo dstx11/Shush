@@ -1,3 +1,5 @@
+import ChristmasLanding from './components/seasonal/ChristmasLanding';
+import SeasonFeature from './components/seasonal/SeasonFeature';
 import SeasonArchive from './components/matches/SeasonArchive';
 import { StaticRouter } from 'react-router-dom';
 import { SeasonProvider } from './seasonal/SeasonProvider';
@@ -11,7 +13,9 @@ import { ContentPage } from './pages/ContentPage';
 import { AboutPage } from './pages/AboutPage';
 
 const pages = {
-  '/': HomePage,
+  // Only the browser needs lazy editions. Complete the static document
+  // without React's inline Suspense patches, which are blocked by CSP.
+  '/': () => <HomePage staticChristmas={<ChristmasLanding />} staticFeature={<SeasonFeature />} />,
   '/esports/valorant/premier': () => <PremierPage staticArchive={<SeasonArchive />} />,
   '/esports/valorant/roster': RosterPage,
   '/content': ContentPage,

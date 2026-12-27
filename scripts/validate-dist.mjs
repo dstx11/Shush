@@ -140,6 +140,11 @@ for (const file of ['index.html', ...routeFiles.map(([path]) => path)]) {
   if (!description || seenDescriptions.has(description)) failures.push(`${file}: missing/duplicate description`);
   seenDescriptions.add(description);
   if ([...html.matchAll(/<h1[\s>]/g)].length !== 1) failures.push(`${file}: expected one H1`);
+  for (const [, attributes] of html.matchAll(/<script\b([^>]*)>/gi)) {
+    if (!/\ssrc\s*=/.test(attributes) && !/\stype="application\/ld\+json"/.test(attributes)) {
+      failures.push(`${file}: unexpected inline script in static HTML`);
+    }
+  }
   const scripts = [...html.matchAll(/<script id="shush-schema" type="application\/ld\+json">(.*?)<\/script>/g)];
   try {
     if (scripts.length !== 1) throw new Error('Expected one schema graph');
