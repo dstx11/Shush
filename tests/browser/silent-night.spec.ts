@@ -26,7 +26,7 @@ test('Silent Night ornaments select every real player and navigate to their prof
 
 test('Silent Night presents offer direct real routes, keyboard access and no horizontal overflow', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', {name:'Saltar apresentação'}).click();
+  await expect(page.locator('.signature-intro')).toHaveCount(0);
   const gifts = page.locator('.winter-gift-card');
   await expect(gifts).toHaveCount(2);
   await expect(gifts.nth(0)).toHaveAttribute('href', '/esports/valorant/premier');
@@ -40,13 +40,14 @@ test('Silent Night presents offer direct real routes, keyboard access and no hor
   expect(dimensions.page).toBeLessThanOrEqual(dimensions.viewport + 1);
 });
 
-test('Permanent SHUSH content renders without JavaScript outside December', async ({ browser, baseURL }) => {
+test('Permanent SHUSH content renders without JavaScript in the build edition', async ({ browser, baseURL }) => {
   const context=await browser.newContext({javaScriptEnabled:false,baseURL});
   try{
     const page=await context.newPage();
     await page.goto('/');
-    await expect(page.getByRole('heading',{name:/Sem barulho/})).toBeVisible();
+    await expect(page.getByRole('heading',{level:1})).toBeVisible();
     await expect(page.locator('.lux-lineup > a')).toHaveCount(7);
-    await expect(page.locator('.winter-player-ornament')).toHaveCount(0);
+    const edition=await page.locator('.shush-root').getAttribute('data-season');
+    await expect(page.locator('.winter-player-ornament')).toHaveCount(edition==='christmas'?7:0);
   }finally{await context.close();}
 });

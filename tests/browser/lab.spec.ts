@@ -10,6 +10,7 @@ test.beforeEach(async ({page},info)=>{
 });
 async function openLab(page:import('@playwright/test').Page){
  await expect(page.getByRole('dialog',{name:'Entrada SHUSH'})).toHaveCount(0,{timeout:6500});
+ await expect(page.locator('#shush-boot-stage')).toHaveCount(0);
  await page.keyboard.press('Alt+Shift+S');
  await expect(page.getByRole('dialog',{name:'SHUSH LAB'})).toBeVisible();
 }
@@ -18,7 +19,9 @@ test('LAB has a real keyboard entrance, usable sections and accessible modal',as
  const lab=page.getByRole('dialog',{name:'SHUSH LAB'});
  await expect(lab).toContainText('LAB');
  await expect(lab.locator('.lab-top strong')).toBeVisible();
- await lab.locator('.lab-side').getByRole('button',{name:/Componentes/}).click();
+ await lab.locator('.lab-command-list').getByRole('button',{name:/Componentes/}).press('Enter');
+ await expect(lab.locator('.lab-main h3')).toBeFocused();
+ await expect(lab.locator('.lab-main')).toHaveJSProperty('scrollTop',0);
  await lab.getByRole('button',{name:/Selecionar este estado/}).click();
  await expect(lab.getByRole('button',{name:/Selecionado/})).toHaveAttribute('aria-pressed','true');
  const axe=await new AxeBuilder({page}).include('.shush-lab').withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
@@ -37,7 +40,7 @@ test('season preview can be cancelled; committed choice persists and resets',asy
  await lab.getByRole('button',{name:'Cancelar pré-visualização'}).click();
  await expect(page.locator('.shush-root')).toHaveAttribute('data-season','base');
  await lab.locator('.lab-season-choice').last().click();
- await lab.getByRole('button',{name:'Aplicar esta edição'}).click();
+ await lab.getByRole('button',{name:'Usar neste navegador'}).click();
  await expect(page.locator('.shush-root')).toHaveAttribute('data-season','halloween');
  await lab.getByRole('button',{name:/Fechar SHUSH LAB/}).click();
  await page.reload();
@@ -80,9 +83,28 @@ test('preview explores real pages without committing and can be cancelled',async
  await expect(toolbar).toBeVisible();
  await expect(page.locator('.shush-root')).toHaveAttribute('data-season','halloween');
  await expect.poll(()=>page.evaluate(()=>localStorage.getItem('shush:season:v1'))).toBeNull();
- if(await page.getByRole('button',{name:'Abrir navegação',exact:true}).isVisible())await page.getByRole('button',{name:'Abrir navegação',exact:true}).click();
+ const menu=page.getByRole('button',{name:'Menu de navegação',exact:true});
+ if(await menu.isVisible()){
+  await menu.click();
+  await expect(page.locator('.shush-footer')).toHaveJSProperty('inert',true);
+  await expect(page.locator('.season-preview-toolbar')).toHaveJSProperty('inert',true);
+ }
  await page.locator('#primary-navigation,#mobile-navigation').getByRole('link',{name:'Roster',exact:true}).click();
  await expect(toolbar).toBeVisible();
  await toolbar.getByRole('button',{name:'Cancelar',exact:true}).click();
+ await expect(page.locator('header .lux-brand')).toBeFocused();
+ await expect(page.locator('.shush-root')).toHaveAttribute('data-season','base');
+});
+
+test('LAB warns about tab-only storage and keeps the selected edition usable',async ({page})=>{
+ await page.evaluate(()=>{Storage.prototype.setItem=()=>{throw new Error('blocked');};});
+ await openLab(page);
+ const lab=page.getByRole('dialog',{name:'SHUSH LAB'});
+ await lab.locator('.lab-command-list').getByRole('button',{name:/Seasons/}).click();
+ await lab.locator('.lab-season-choice').last().click();
+ await lab.getByRole('button',{name:'Usar neste navegador'}).click();
+ await expect(lab.getByRole('status')).toContainText('Só se aplica neste separador');
+ await expect(page.locator('.shush-root')).toHaveAttribute('data-season','halloween');
+ await page.reload();
  await expect(page.locator('.shush-root')).toHaveAttribute('data-season','base');
 });

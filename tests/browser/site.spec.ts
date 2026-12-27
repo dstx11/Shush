@@ -77,7 +77,7 @@ test('roster: seven confirmed accounts, selection, sharing and Unicode', async (
     await expect(selectors.nth(index)).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#selected-player-name')).toHaveText(name);
     await expect(page.locator('.competitive-identity')).toContainText(riotId);
-    const link = page.locator('.competitive-profile').getByRole('link', { name: `Consultar ${name} no Tracker.gg (abre numa nova janela)`, exact: true });
+    const link = page.locator('.competitive-profile').getByRole('link', { name: `Partidas Competitive de ${name} no Tracker.gg (abre numa nova janela)`, exact: true });
     const url = new URL((await link.getAttribute('href'))!);
     expect(url.origin).toBe('https://tracker.gg');
     expect(decodeURIComponent(url.pathname.split('/')[4])).toBe(riotId);
@@ -103,7 +103,7 @@ test('roster: seven confirmed accounts, selection, sharing and Unicode', async (
 test('mobile navigation: Escape, scroll restoration and SPA focus', async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) >= 768, 'Mobile menu only');
   await page.goto('/');
-  const open = page.getByRole('button', { name: 'Abrir navegação' });
+  const open = page.getByRole('button', { name: 'Menu de navegação' });
   await open.click();
   const close = page.getByRole('button', { name: 'Fechar navegação' });
   await expect(close).toHaveAttribute('aria-expanded', 'true');
@@ -132,7 +132,7 @@ test('slow initial Home enables the menu and preserves focus after closing', asy
   await expect(page.locator('.lux-menu-toggle')).toBeDisabled();
   release();
   await expect(page.locator('.lux-menu-toggle')).toBeEnabled();
-  const open = page.getByRole('button', { name: 'Abrir navegação' });
+  const open = page.getByRole('button', { name: 'Menu de navegação' });
   await open.click();
   await expect(page.locator('#mobile-navigation').getByRole('link', { name: 'Home', exact: true })).toBeFocused();
   await page.keyboard.press('Escape');
@@ -153,7 +153,7 @@ test('player actions: exact Unicode clipboard, share URL and manual recovery', a
   await expect(page.locator('body')).toHaveAttribute('data-copied', 'Th0maz7#愛してる彼');
   await expect(page.getByRole('status').filter({ hasText: 'Riot ID copiado.' })).toBeVisible();
   await page.getByRole('button', { name: 'Partilhar jogador' }).click();
-  await expect(page.locator('body')).toHaveAttribute('data-copied', /\/esports\/valorant\/roster\?player=th0maz7$/);
+  await expect(page.locator('body')).toHaveAttribute('data-copied', /\/esports\/valorant\/roster\/th0maz7$/);
   await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => { throw new Error('blocked'); } }, configurable: true }); });
   await page.getByRole('button', { name: 'Copiar Riot ID' }).click();
   await expect(page.getByLabel('Texto para copiar')).toHaveValue('Th0maz7#愛してる彼');
@@ -173,7 +173,7 @@ test('mobile menu contains keyboard focus and player selector stays compact', as
   const selector = page.getByRole('group', { name: 'Selecionar jogador' });
   await selector.getByRole('button').last().click();
   await expect(page.locator('#selected-player-name')).toHaveText('Catty');
-  await page.getByRole('button', { name: 'Abrir navegação' }).click();
+  await page.getByRole('button', { name: 'Menu de navegação' }).click();
   await expect(page.locator('#main-content')).toHaveJSProperty('inert', true);
   await page.locator('#mobile-navigation').getByRole('link', { name: 'Sobre', exact: true }).focus();
   await page.keyboard.press('Tab');
@@ -257,4 +257,30 @@ test('About: real brand download and partner; static and SPA 404 recovery', asyn
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
   await expect(page.getByRole('navigation', { name: 'Recuperar navegação' })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('static-404.png'), fullPage: true });
+});
+
+test('Premier preserves structured filters but shares typed text only on request', async ({page}) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {
+    value: {writeText: async (url:string) => {document.body.dataset.copied = url;}},
+  }));
+  await page.goto('/esports/valorant/premier#verified-results');
+  await page.getByRole('searchbox').fill('EnLitro');
+  await page.getByLabel('Mapa', {exact:true}).selectOption('Haven');
+  await page.getByRole('button', {name:'Derrotas', exact:true}).click();
+  await page.getByRole('combobox', {name:'Ordenar'}).selectOption('oldest');
+  await expect(page).toHaveURL(url => url.searchParams.get('map') === 'Haven'
+    && url.searchParams.get('result') === 'loss' && url.searchParams.get('order') === 'oldest'
+    && !url.searchParams.has('q'));
+  await page.getByRole('button', {name:'Copiar pesquisa'}).click();
+  const body = page.locator('body');
+  await expect(body).toHaveAttribute('data-copied', /q=EnLitro#verified-results$/);
+  const target = new URL((await body.getAttribute('data-copied'))!);
+  expect(target.origin).toBe(new URL(page.url()).origin);
+  await page.goto(target.href);
+  await expect(page.getByRole('searchbox')).toHaveValue('EnLitro');
+  await expect(page.locator('.verified-match')).toHaveCount(1);
+  await expect(page.locator('.map-performance')).toContainText('Arquivo completo');
+  await page.getByRole('button', {name:'Limpar filtros'}).click();
+  await expect(page).toHaveURL(url => url.search === '' && url.hash === '#verified-results');
+  await expect(page.locator('.verified-match')).toHaveCount(10);
 });

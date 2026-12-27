@@ -33,6 +33,7 @@ export function PlayerDossier({player,onClose,onPrevious,onNext}:{player:Player;
      {player.equipment?<div><dt>Equipamento</dt><dd>{player.equipment}</dd></div>:null}
     </dl>
     <p className="dossier-context">{player.creatorUrl ? `Encontra ${player.displayName} também ${player.creatorType==='twitch'?'na Twitch':'no YouTube'}.` : ''}</p><div className="dossier-actions"><StudioAction kind="player" player={player}/>
+     <a className="editorial-link" href={`/silencio/?player=${player.id}`}>Criar cartaz de {player.displayName} <ArrowIcon/></a>
      {profile&&<TrackerButton href={profile.trackerUrl} playerName={player.displayName}/>}
      {player.creatorUrl&&<AppLink className="editorial-link" href={player.creatorUrl} target="_blank">{player.creatorType==='twitch'?'Ver na Twitch':'Ver no YouTube'} <ArrowIcon/></AppLink>}
     </div>

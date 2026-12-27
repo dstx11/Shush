@@ -129,9 +129,9 @@ test('Motion: portrait arrival completes and reduced motion can be enabled at ru
   await expect(page.locator('#selected-player-name')).toHaveText('DSTX');
   await expect.poll(() => portrait.evaluate(el => el.getAnimations().every(animation => animation.playState === 'finished'))).toBe(true);
   await expect(page.locator('.portrait-depart')).toHaveCount(0);
-  const preference = page.getByRole('button', { name:'Movimento suave' });
-  await preference.click();
-  await expect(preference).toHaveAttribute('aria-pressed', 'true');
+  const preference = page.getByRole('combobox', { name:'Movimento' });
+  await preference.selectOption('reduced');
+  await expect(preference).toHaveValue('reduced');
   const durationMs = () => portrait.evaluate(node => Number.parseFloat(getComputedStyle(node).animationDuration) * 1000);
   await expect.poll(durationMs).toBeLessThan(1);
   await page.getByRole('button', { name: 'Jogador seguinte' }).click();

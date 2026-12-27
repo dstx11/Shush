@@ -1,9 +1,6 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { lockPageScroll } from '../../hooks/useModalDialog';
 import '../../styles/signature-intro.css';
-
-const visitKey = 'shush:signature-intro:1';
-
 // Centre lines for the pen, in writing order. Separate flourishes lift the nib.
 const strokes = [
   { d: 'M73 40 C90 18 68 17 47 28 C24 40 17 53 40 59 L56 63 C80 69 75 82 57 90 C36 100 13 96 17 83 C20 74 31 69 39 69 C31 75 26 83 30 88 C37 97 64 92 82 84', ms: 590 },
@@ -19,8 +16,7 @@ const penFinish = strokes.reduce((time, stroke) => time + stroke.ms, penLead);
 
 function shouldPlay() {
   if (typeof window === 'undefined' || location.pathname !== '/' || location.hash) return false;
-  if (new URLSearchParams(location.search).get('intro') === '1') return true;
-  try { return sessionStorage.getItem(visitKey) !== 'seen'; } catch { return false; }
+  return new URLSearchParams(location.search).get('intro') === '1';
 }
 
 export function SignatureIntro() {
@@ -33,7 +29,6 @@ export function SignatureIntro() {
     if (!playing || !node) return;
     if (!node.open) node.showModal();
     const unlock = lockPageScroll();
-    try { sessionStorage.setItem(visitKey, 'seen'); } catch { /* Optional visit memory. */ }
     const finish = () => { dismissed.current = true; setPlaying(false); };
     // Escape, skip and native animationend are independent of network and fonts.
     const limit = window.setTimeout(finish, penFinish + 2400);
@@ -47,7 +42,6 @@ export function SignatureIntro() {
 
   if (!playing) return null;
   const finish = () => { dismissed.current = true; setPlaying(false); };
-  let delay = penLead;
   return <dialog ref={dialog} className="signature-intro" aria-label="Entrada SHUSH"
     style={{ '--pen-finish': `${penFinish}ms` } as CSSProperties}
     onCancel={event => { event.preventDefault(); finish(); }}
@@ -58,22 +52,27 @@ export function SignatureIntro() {
       <button type="button" onClick={finish} aria-label="Saltar apresentação">Saltar <span className="signature-skip-mark" aria-hidden="true" /></button>
     </header>
     <div className="signature-title" role="img" aria-label="Sem barulho. Só rounds.">
-      <svg viewBox="-5 8 380 106" aria-hidden="true" className="signature-script">
+      <SignatureInk id="signature-ink" />
+      <div className="signature-impact" aria-hidden="true"><span className="signature-accent">Só</span>{' '}<span>rounds<i>.</i></span></div>
+    </div>
+    <div aria-hidden="true" className="signature-foot"><span>VALORANT</span><i/><span>PORTUGAL</span></div>
+  </dialog>;
+}
+
+export function SignatureInk({ id }: { id: string }) {
+  let delay = penLead;
+  return <svg viewBox="-5 8 380 106" aria-hidden="true" className="signature-script">
         <defs>
-          <linearGradient id="signature-ink" gradientUnits="userSpaceOnUse" x1="8" x2="350" y1="30" y2="84">
+          <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="8" x2="350" y1="30" y2="84">
             <stop stopColor="#b89ac8"/><stop offset=".34" stopColor="#fff5eb"/><stop offset=".69" stopColor="#e9d8e8"/><stop offset="1" stopColor="#b491c5"/>
           </linearGradient>
         </defs>
-        <g className="signature-hand" fill="none" stroke="url(#signature-ink)" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round">
+        <g className="signature-hand" fill="none" stroke={`url(#${id})`} strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round">
           {strokes.map(({d, ms}) => {
             const start = delay;
             delay += ms;
             return <path key={d} d={d} pathLength="1" style={{ '--ink-start': `${start}ms`, '--ink-time': `${ms}ms` } as CSSProperties} />;
           })}
         </g>
-      </svg>
-      <div className="signature-impact" aria-hidden="true"><span className="signature-accent">Só</span>{' '}<span>rounds<i>.</i></span></div>
-    </div>
-    <div aria-hidden="true" className="signature-foot"><span>VALORANT</span><i/><span>PORTUGAL</span></div>
-  </dialog>;
+      </svg>;
 }

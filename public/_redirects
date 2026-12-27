@@ -4,10 +4,10 @@
 /esports/valorant /esports/valorant/premier 301
 /esports/valorant/results /esports/valorant/premier#verified-results 301
 /esports/valorant/tournaments /esports/valorant/premier#verified-results 301
-/content/more /content 301
-/content/th0maz7 /content 301
+/content/more /content#creator-more 301
+/content/th0maz7 /content#creator-th0maz7 301
 /company/partners /company#partners 301
-/company/contact /company 301
+/company/contact /company#contact 301
 
 # Canonical trailing-slash redirects
 /esports/valorant/premier/ /esports/valorant/premier 301

@@ -1,39 +1,26 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
 
 const scrollPositions = new Map<string, number>();
 
-type PageTransitionProps = {
-  children: ReactNode;
-  initialNavigation: boolean;
-};
-
-export function PageTransition({ children, initialNavigation }: PageTransitionProps) {
+export function PageTransition({ children }: { children: ReactNode }) {
   const { pathname, hash, key } = useLocation();
   const navigationType = useNavigationType();
   // Native fragment navigation can reuse Router's default history key.
   const entryKey = key + hash;
-  const previousPath = useRef<string | null>(null);
-  const firstNavigation = useRef(initialNavigation);
+  const previous = useRef<{ pathname: string; hash: string } | null>(null);
   const frameRef = useRef<HTMLDivElement>(null);
-  const hasCommitted = useRef(false);
-  const activeKey = useRef(entryKey);
-  const scrollReady = useRef(false);
-  if (activeKey.current !== entryKey) {
-    activeKey.current = entryKey;
-    scrollReady.current = false;
-  }
 
-  useEffect(() => {
-    const previous = window.history.scrollRestoration;
+  useLayoutEffect(() => {
+    const restoration = window.history.scrollRestoration;
     window.history.scrollRestoration = 'manual';
-    return () => { window.history.scrollRestoration = previous; };
+    return () => { window.history.scrollRestoration = restoration; };
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     let departing = false;
     const remember = () => {
-      if (departing || !scrollReady.current) return;
+      if (departing) return;
       // History entries can be replaced repeatedly while editing shared URLs.
       scrollPositions.delete(entryKey);
       scrollPositions.set(entryKey, window.scrollY);
@@ -59,52 +46,45 @@ export function PageTransition({ children, initialNavigation }: PageTransitionPr
     };
   }, [entryKey, pathname]);
 
-  // This effect runs after Suspense commits the loaded page, including on a
-  // slow first visit. Anchors and keyboard focus cannot race the route import.
-  useEffect(() => {
-    const path = pathname + hash;
-    const samePage = previousPath.current === path;
-    // Query changes (player, jersey) preserve both focus and position.
-    if (samePage && navigationType !== 'POP') { scrollReady.current = true; return; }
-    previousPath.current = path;
+  // The new route has committed. Settle its position before the first paint
+  // so a long page never flashes behind the menu at the previous scroll offset.
+  useLayoutEffect(() => {
+    const from = previous.current;
+    previous.current = { pathname, hash };
+    if (from && from.pathname !== pathname) {
+      // The frame is keyed by pathname. Query and hash updates keep this node.
+      frameRef.current?.classList.add('route-enter');
+    } else if (from?.hash === hash && navigationType !== 'POP') {
+      return;
+    }
+
+    const focused = document.activeElement;
+    if (focused && frameRef.current?.contains(focused) &&
+        focused.matches('input, textarea, select, button, [contenteditable="true"]')) return;
     const restored = navigationType === 'POP' ? scrollPositions.get(entryKey) : undefined;
-    const frame = window.requestAnimationFrame(() => {
-      scrollReady.current = true;
-      // A visitor can start editing before this deferred navigation frame.
-      // Preserve that interaction rather than moving focus away mid-keystroke.
-      const focused = document.activeElement;
-      if (focused && frameRef.current?.contains(focused) &&
-          focused.matches('input, textarea, select, button, [contenteditable="true"]')) return;
-      if (restored !== undefined) {
-        window.scrollTo({ top: restored, left: 0, behavior: 'instant' });
-        document.getElementById('main-content')?.focus({ preventScroll: true });
-        return;
-      }
-      const isInitialCommit = firstNavigation.current && !hasCommitted.current;
-      hasCommitted.current = true;
-      if (isInitialCommit && !hash && window.scrollY > 0) return;
-      // A slow initial route must not steal focus from a visitor who has
-      // already opened/closed the header menu. Subsequent SPA routes still
-      // move focus to their content after the lazy page commits.
-      if (isInitialCommit && document.activeElement !== document.body &&
-          document.activeElement !== document.getElementById('main-content')) return;
-      let anchor = hash.slice(1);
-      try {
-        anchor = decodeURIComponent(anchor);
-      } catch {
-        // A malformed URL fragment should never break navigation.
-      }
-      const target = anchor ? document.getElementById(anchor) : null;
-      if (target) {
-        target.scrollIntoView({ behavior: 'instant', block: 'start' });
-        if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
-        target.focus({ preventScroll: true });
-      } else {
-        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-        document.getElementById('main-content')?.focus({ preventScroll: true });
-      }
-    });
-    return () => window.cancelAnimationFrame(frame);
+    if (restored !== undefined) {
+      window.scrollTo({ top: restored, left: 0, behavior: 'instant' });
+      document.getElementById('main-content')?.focus({ preventScroll: true });
+      return;
+    }
+    // On startup the parent will restore focus from the static document.
+    // Only an explicit fragment should move focus before that handoff.
+    if (!from && (!hash || (focused !== document.body && focused !== document.getElementById('main-content')))) return;
+    let anchor = hash.slice(1);
+    try {
+      anchor = decodeURIComponent(anchor);
+    } catch {
+      // A malformed URL fragment should never break navigation.
+    }
+    const target = anchor ? document.getElementById(anchor) : null;
+    if (target) {
+      target.scrollIntoView({ behavior: 'instant', block: 'start' });
+      if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+    } else {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      document.getElementById('main-content')?.focus({ preventScroll: true });
+    }
   }, [pathname, hash, entryKey, navigationType]);
 
   useEffect(() => {
@@ -127,7 +107,7 @@ export function PageTransition({ children, initialNavigation }: PageTransitionPr
     }, { threshold: .08, rootMargin: '0px 0px -24px 0px' });
     items.forEach((element, index) => {
       element.classList.add('motion-in');
-      element.style.setProperty('--motion-delay', `${Math.min(index % 4, 3) * 65}ms`);
+      element.style.setProperty('--motion-delay', `${(index % 4) * 36}ms`);
       observer.observe(element);
     });
     return () => {
@@ -137,5 +117,5 @@ export function PageTransition({ children, initialNavigation }: PageTransitionPr
     };
   }, [pathname]);
 
-  return <div ref={frameRef} key={pathname} className={initialNavigation ? 'route-frame' : 'route-frame route-enter'}>{children}</div>;
+  return <div ref={frameRef} key={pathname} className="route-frame">{children}</div>;
 }

@@ -38,7 +38,7 @@ function mount({ reduced = false, paused = false, quiet = false, manual = false 
       useRef: value => ({ current: refIndex++ === 0 ? canvas : refIndex === 2 ? frame : value }),
       useState: value => [stateIndex++ === 1 ? paused : typeof value === 'function' ? value() : value, () => {}],
       useEffect: fn => { effect = fn; },
-    } : name === '../../hooks/useQuietMotion' ? { useQuietMotion: () => quiet } : name === '../../lib/tree-visit' ? { getTreeVisit: () => ({ variant: 'christmas', returning: false }) } : require(name),
+    } : name === '../../hooks/useQuietMotion' ? { useQuietMotion: () => quiet || reduced } : name === '../../lib/tree-visit' ? { getTreeVisit: () => ({ variant: 'christmas', returning: false }) } : name === '../../seasonal/SeasonProvider' ? { useSeason: () => ({ year: 2026 }) } : require(name),
   });
   const tree = exports.ChristmasTree();
   cleanup = effect();
@@ -76,7 +76,7 @@ active.visible(true);
 active.cleanup();
 assert.equal(active.frames.size, 0, 'unmount: cancel');
 
-for (const settings of [{ paused: true }, { quiet: true }]) {
+for (const settings of [{ paused: true }, { quiet: true }, { reduced: true }]) {
   const idle = mount(settings);
   idle.visible(true);
   assert.equal(idle.frames.size, 0, 'static mode never schedules frames');
@@ -86,10 +86,10 @@ for (const settings of [{ paused: true }, { quiet: true }]) {
   assert.equal(idle.frames.size, 0);
   idle.cleanup();
 }
-for (const settings of [{ reduced: true }, { manual: true }]) {
+for (const settings of [{ manual: true }]) {
   const tree = mount(settings);
   tree.visible(true);
-  assert.equal(tree.frames.size, 1, 'visible trees animate regardless of system or legacy preference');
+  assert.equal(tree.frames.size, 1, 'visible trees animate unless the active motion preference requests a pause');
   tree.cleanup();
 }
 console.log('Tree lifecycle passed: site motion, visibility, pause, redraw and cleanup.');

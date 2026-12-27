@@ -67,7 +67,7 @@ try {
           await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         });
         Object.assign(row, await page.evaluate(() => ({
-          ...window.shushAuditVitals, sampleMs: Math.round(performance.now()),
+          ...window.shushAuditVitals, edition: document.querySelector('.shush-root')?.getAttribute('data-season'), sampleMs: Math.round(performance.now()),
           documentWidth: document.documentElement.scrollWidth,
           viewportWidth: document.documentElement.clientWidth,
           headings: document.querySelectorAll('main h1').length, main: document.querySelectorAll('main').length,

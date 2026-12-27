@@ -6,7 +6,7 @@ import { createCardRenderer } from '../../lib/postcard-renderer';
 import { downloadBlob } from '../../lib/browser-transfer';
 import { useModalDialog } from '../../hooks/useModalDialog';
 
-export function WinterCardStudio() {
+export function WinterCardStudio({ year }: { year: number }) {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const previewRef = useRef<HTMLCanvasElement>(null);
@@ -43,6 +43,15 @@ export function WinterCardStudio() {
     const frame = requestAnimationFrame(() => {
       try {
         renderer.draw(previewRef.current!, edition, greeting, signature);
+        const ctx = previewRef.current!.getContext('2d');
+        if (ctx) {
+          ctx.save();
+          ctx.fillStyle = editions[edition].highlight;
+          ctx.font = 'bold 24px sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(String(year), 1490, 823);
+          ctx.restore();
+        }
         setPreviewState('ready');
       } catch (error) {
         setPreviewMessage(error instanceof Error && error.name === 'PostcardTextOverflow' ? 'A mensagem é demasiado extensa para o postal. Encurta-a para continuar.' : 'Não foi possível desenhar o postal.');
@@ -50,7 +59,7 @@ export function WinterCardStudio() {
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [open, edition, greeting, signature, attempt, renderer]);
+  }, [open, edition, greeting, signature, attempt, renderer, year]);
 
   const invalidatePreview = () => { generation.current++; };
 
@@ -71,7 +80,7 @@ export function WinterCardStudio() {
       canvas.toBlob((blob) => {
         if (id !== generation.current || !dialogRef.current?.open) return;
         if (!blob) { fail(); return; }
-        try { downloadBlob(blob, 'shush-boas-festas-2026.png'); }
+        try { downloadBlob(blob, `shush-boas-festas-${year}.png`); }
         catch { fail(); return; }
         exportingRef.current = false;
         setExporting(false);
@@ -103,7 +112,7 @@ export function WinterCardStudio() {
         <p className="winter-card-dialog-description">Escolhe um ambiente, escreve uma mensagem e descarrega um postal de Natal em alta resolução. Tudo é criado no teu dispositivo.</p>
         <div className="winter-card-layout">
           <div className="winter-card-preview" aria-busy={exporting || previewState === 'loading'}>
-            <canvas ref={previewRef} role="img" aria-label={`Pré-visualização do postal de Natal: ${greeting.trim() || 'Que nunca faltem bons rounds.'} De ${signature.trim() || 'SHUSH COMMUNITY'}.`} width="1600" height="900" />
+            <canvas ref={previewRef} role="img" aria-label={`Pré-visualização do postal de Natal de ${year}: ${greeting.trim() || 'Que nunca faltem bons rounds.'} De ${signature.trim() || 'SHUSH COMMUNITY'}.`} width="1600" height="900" />
             {previewState === 'loading' && <p className="winter-card-loading" role="status">A preparar a pré-visualização…</p>}
             {previewState === 'error' && <div className="winter-card-recovery"><p role="alert">{previewMessage}</p><button type="button" className="utility-button" onClick={() => setAttempt(value => value + 1)}>Tentar novamente</button></div>}
             <span className="mono">1600 × 900 · PNG · SEM REGISTO</span>

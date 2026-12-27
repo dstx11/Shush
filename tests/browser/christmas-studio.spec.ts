@@ -6,9 +6,12 @@ test.beforeEach(async ({ page }) => { await page.clock.install({ time: new Date(
 test('Visitors can create a personalized Christmas card, download a real PNG and close the editor', async ({ page }, testInfo) => {
   test.skip(!['desktop-1366', 'mobile-390'].includes(testInfo.project.name), 'Representative desktop and mobile coverage');
 
+  await page.clock.setFixedTime(new Date('2027-12-12T12:00:00Z'));
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/');
+  await expect(page.locator('.winter-status')).toContainText('2027');
+  await expect(page.locator('.winter-postcard-eyebrow')).toContainText('2027');
   const open = page.getByRole('button', { name: /Criar o meu postal de Natal/i });
   await open.click();
   const dialog = page.getByRole('dialog', { name: 'Um postal à tua maneira.' });
@@ -32,7 +35,7 @@ test('Visitors can create a personalized Christmas card, download a real PNG and
   const pendingDownload = page.waitForEvent('download');
   await dialog.getByRole('button', { name: 'Descarregar postal PNG' }).click();
   const file = await pendingDownload;
-  expect(file.suggestedFilename()).toBe('shush-boas-festas-2026.png');
+  expect(file.suggestedFilename()).toBe('shush-boas-festas-2027.png');
   const stream = await file.createReadStream();
   expect(stream).not.toBeNull();
   const chunks: Buffer[] = [];
@@ -51,13 +54,13 @@ test('Visitors can create a personalized Christmas card, download a real PNG and
 test('The Christmas tree supports keyboard rotation and does not trap navigation', async ({ page }, testInfo) => {
   test.skip(!['desktop-1366', 'mobile-390'].includes(testInfo.project.name), 'Representative desktop and mobile coverage');
 
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.goto('/?intro=1', { waitUntil: 'domcontentloaded' });
   const intro = page.getByRole('dialog', { name: 'Entrada SHUSH' });
   await expect(intro).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(intro).toHaveCount(0);
 
-  const lights = page.getByRole('button', { name: /Luzes on/ });
+  const lights = page.getByRole('button', { name: 'Luzes' });
   const pause = page.getByRole('button', { name: 'Pausar', exact: true });
   await pause.click();
   const resume = page.getByRole('button', { name: 'Reproduzir', exact: true });

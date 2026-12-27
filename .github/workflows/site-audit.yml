@@ -9,13 +9,25 @@ concurrency:
   group: site-audit-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  revisions:
+    runs-on: ubuntu-latest
+    outputs:
+      baseline: ${{ steps.base.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - id: base
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
   audit:
+    needs: revisions
     strategy:
       fail-fast: false
       matrix:
         version: [baseline, candidate]
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
         with:
@@ -26,8 +38,9 @@ jobs:
         run: |
           cp tests/audit/responsive.mjs "$RUNNER_TEMP/responsive.mjs"
           if [[ "${{ matrix.version }}" == baseline ]]; then
-            git checkout --detach b581485a01e575d6d30f0ae6550ff18512dce11d
+            git checkout --detach "${{ needs.revisions.outputs.baseline }}"
           fi
+          git rev-parse HEAD | tee "$RUNNER_TEMP/audit-sha.txt" >> "$GITHUB_STEP_SUMMARY"
           mkdir -p tests/audit
           cp "$RUNNER_TEMP/responsive.mjs" tests/audit/responsive.mjs
       - uses: pnpm/action-setup@v6
@@ -52,6 +65,7 @@ jobs:
         run: |
           status=0
           node tests/audit/responsive.mjs || status=$?
+          cp "$RUNNER_TEMP/audit-sha.txt" test-results/site-audit/revision.txt
           if [[ "${{ matrix.version }}" == baseline ]]; then
             # The deployed version is the comparator. Keep its known findings in the report.
             jq -e 'length == 65 and all(.[]; has("viewportWidth"))' test-results/site-audit/responsive.json > /dev/null
@@ -71,9 +85,19 @@ jobs:
           export CHROME_PATH="$(command -v google-chrome)"
           for path in / /esports/valorant/premier /esports/valorant/roster /content /company; do
             slug="${path##*/}"
-            out="test-results/site-audit/lighthouse-${slug:-home}.json"
-            pnpm dlx lighthouse@12.8.2 "http://127.0.0.1:4173$path" --quiet --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices --output=json --output-path="$out"
-            jq -c '{url: .finalDisplayedUrl, scores: (.categories|map_values(.score)), LCP: .audits["largest-contentful-paint"].numericValue, CLS: .audits["cumulative-layout-shift"].numericValue}' "$out"
+            prefix="test-results/site-audit/lighthouse-${slug:-home}"
+            for sample in 1 2 3 4 5; do
+              pnpm dlx lighthouse@12.8.2 "http://127.0.0.1:4173$path" --quiet --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices --output=json --output-path="$prefix-$sample.json"
+            done
+            jq -s 'def median: sort | .[2];
+              {url: .[0].finalDisplayedUrl, runs: length, date: .[0].fetchTime, device: .[0].configSettings.formFactor,
+              resetStorage: (.[0].configSettings.disableStorageReset | not),
+              performanceRange: (map(.categories.performance.score) | [min,max]),
+              performance: (map(.categories.performance.score) | median),
+              accessibility: (map(.categories.accessibility.score) | median),
+              bestPractices: (map(.categories["best-practices"].score) | median),
+              LCP: (map(.audits["largest-contentful-paint"].numericValue) | median),
+              CLS: (map(.audits["cumulative-layout-shift"].numericValue) | median)}' "$prefix"-[12345].json | tee "$prefix-median.json"
           done
       - uses: actions/upload-artifact@v7
         if: always()

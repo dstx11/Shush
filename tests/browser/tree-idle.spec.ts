@@ -19,7 +19,7 @@ test('tree pauses on request or offscreen and keeps the selected motion preferen
   const pending = () => page.evaluate(() => (window as unknown as { shushPendingFrames: number }).shushPendingFrames);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Saltar apresentação' }).click();
+  await expect(page.locator('.signature-intro')).toHaveCount(0);
   const canvas = page.locator('.winter-tree-canvas');
   await canvas.scrollIntoViewIfNeeded();
   await expect.poll(pending).toBe(1);
@@ -28,14 +28,15 @@ test('tree pauses on request or offscreen and keeps the selected motion preferen
   await page.getByRole('button', { name: /Reproduzir/ }).click();
   await expect.poll(pending).toBe(1);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect.poll(pending).toBe(1);
-  const preference = page.getByRole('button', { name: 'Movimento suave', exact: true });
-  await preference.click();
+  await expect.poll(pending).toBe(0);
+  const preference = page.getByRole('combobox', { name: 'Movimento', exact: true });
+  await expect(preference).toHaveValue('system');
+  await preference.selectOption('reduced');
   await canvas.scrollIntoViewIfNeeded();
   await expect.poll(pending).toBe(0);
   await canvas.press('ArrowRight');
   await expect.poll(pending).toBe(0);
-  await preference.click();
+  await preference.selectOption('full');
   await canvas.scrollIntoViewIfNeeded();
   await expect.poll(pending).toBe(1);
   // Scroll to the footer so the tree's observer stops its loop.

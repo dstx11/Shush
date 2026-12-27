@@ -15,7 +15,7 @@ for (const path of routes) {
     expect(result.violations.map((violation) => ({ id: violation.id, impact: violation.impact, nodes: violation.nodes.map((node) => ({ target: node.target, detail: node.failureSummary })) }))).toEqual([]);
     // Include the fully expanded mobile navigation in accessibility coverage.
     if ((page.viewportSize()?.width ?? 0) < 768) {
-      await page.getByRole('button', { name: 'Abrir navegação' }).click();
+      await page.getByRole('button', { name: 'Menu de navegação' }).click();
       const menu = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
       expect(menu.violations.map((violation) => ({ id: violation.id, nodes: violation.nodes.map((node) => node.target) }))).toEqual([]);
     }

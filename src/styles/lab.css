@@ -55,7 +55,7 @@
 @keyframes lab-move{from{opacity:.2;transform:translate3d(var(--demo-distance),14px,0) scale(.85)}to{opacity:1;transform:none}}
 .lab-controls{display:grid;gap:1.1rem;align-content:start}
 .lab-controls label{display:grid;grid-template-columns:1fr auto;gap:.5rem;font:700 .78rem var(--font-ui)}
-.lab-controls output{color:var(--season-accent);font:650 .75rem var(--font-mono)}
+.lab-controls label>span{color:var(--season-accent);font:650 .75rem var(--font-mono)}
 .lab-controls input,.lab-controls select{grid-column:1/-1;width:100%;min-height:2.75rem;accent-color:var(--season-accent)}
 .lab-controls select,.lab-component-case input{padding:.65rem;background:var(--bg);color:var(--text);border:1px solid var(--control-line);border-radius:.55rem}
 .lab-component-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
@@ -76,3 +76,6 @@ html .lab-season-choice,html .lab-command-list button{transition:background-colo
 
 @media(max-width:920px){.lab-season-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lab-component-grid{grid-template-columns:1fr}.lab-motion-layout{grid-template-columns:1fr}.lab-demo{min-height:260px}}
 @media(max-width:660px){.shush-lab{inset:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:100dvh;border-radius:0}.lab-top{padding:1rem}.lab-top strong{font-size:2.7rem}.lab-status{gap:.6rem}.lab-status>span{display:none}.lab-body{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.lab-side{flex-direction:row;overflow:auto;border-right:0;border-bottom:1px solid var(--line);padding:.5rem;scrollbar-width:thin;gap:.35rem}.lab-side button{display:flex;min-width:max-content;min-height:2.75rem;white-space:nowrap;gap:.45rem;font-size:.72rem}.lab-side button span:last-child{display:none}.lab-main{padding:1.2rem}.lab-panel-intro h3{font-size:clamp(1.8rem,8vw,2.7rem)}.lab-overview-grid,.lab-season-status{grid-template-columns:1fr 1fr}.lab-overview-grid>div:last-child,.lab-season-status>span:last-child{grid-column:1/-1}.lab-overview-grid>div,.lab-season-status>span{min-height:95px;padding:.9rem}.lab-command-list{grid-template-columns:1fr}.lab-season-choice{min-height:150px}.lab-metrics{gap:.5rem}.lab-metrics>div{padding:.9rem}.lab-metrics dd{font-size:2rem}.lab-foot{font-size:.5rem;padding:.7rem 1rem}}
+
+.lab-main h3:focus-visible{outline:2px solid var(--season-accent);outline-offset:4px}
+.season-preview-toolbar[inert]{visibility:hidden}

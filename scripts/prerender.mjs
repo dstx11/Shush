@@ -6,7 +6,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' });
 try {
   const { staticPage } = await vite.ssrLoadModule('/src/prerender.tsx');
-  const { routeMetadata } = await vite.ssrLoadModule('/src/data/meta.ts');
+  const { routeMetadata, profileMetadata, rosterPath, siteUrl } = await vite.ssrLoadModule('/src/data/meta.ts');
   const { pageSchema, identitySchema } = await vite.ssrLoadModule('/src/data/seo.ts');
   const manifest = JSON.parse(await readFile(new URL('../dist/.vite/manifest.json', import.meta.url), 'utf8'));
   // Exact build filenames avoid overlapping Cache-Control rules and never
@@ -17,11 +17,7 @@ try {
   const headers = await readFile(new URL('../dist/_headers', import.meta.url), 'utf8');
   await writeFile(new URL('../dist/_headers', import.meta.url), headers + '\n' +
     [...versioned].map(path => `/${path}\n  Cache-Control: public, max-age=31536000, immutable\n`).join('\n'));
-  const routeEntries = {
-    '/': 'HomePage', '/esports/valorant/premier': 'PremierPage',
-    '/esports/valorant/roster': 'RosterPage', '/content': 'ContentPage',
-    '/company': 'AboutPage',
-  };
+  const { default: routes } = await import('../src/data/routes.json', { with: { type: 'json' } });
   function entryStyles(entries) {
     const styles = new Set();
     const visited = new Set();
@@ -37,15 +33,16 @@ try {
     entries.forEach(collect);
     return styles;
   }
-  const siteUrl = 'https://shush.pt';
   const identity = identitySchema();
   // Generate the sitemap from actual published routes; never invent lastmod dates.
   await writeFile(new URL('../dist/sitemap.xml', import.meta.url),
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     Object.keys(routeMetadata).map(route => `  <url><loc>${siteUrl}${route}</loc></url>`).join('\n') + '\n</urlset>\n');
-  for (const route of Object.keys(routeMetadata)) {
+  for (const route of [...Object.keys(routeMetadata), ...Object.keys(profileMetadata)]) {
+    const profile = profileMetadata[route];
+    const page = profile ? rosterPath : route;
     // Wait for lazy editions at build time so the static HTML includes the actual scene.
-    const stream = await renderToReadableStream(staticPage(route));
+    const stream = await renderToReadableStream(staticPage(page, profile?.player));
     await stream.allReady;
     const content = (await new Response(stream).text())
       .replace(/<link rel="preload"[^>]*\/>/g, '')
@@ -59,7 +56,7 @@ try {
     const end = html.indexOf('<noscript>', start);
     if (start < 0 || end < 0) throw new Error('Missing static root markers');
     html = html.slice(0, start) + `<div id="root">${content}</div>\n    ` + html.slice(end);
-    const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': [...identity, ...pageSchema(route)] }).replace(/</g, '\\u003c');
+    const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': [...identity, ...pageSchema(route, profile)] }).replace(/</g, '\\u003c');
     if (route === '/esports/valorant/premier') {
       const styles = manifest['src/components/matches/SeasonArchive.tsx'].css;
       const links = styles.map(css => `<link rel="stylesheet" href="/${css}" />`).join('');
@@ -68,7 +65,7 @@ try {
     {
       const season = content.match(/data-season="([^"]+)"/)?.[1];
       if (!season) throw new Error(`Missing prerendered season: ${route}`);
-      const modules = [`src/pages/${routeEntries[route]}.tsx`];
+      const modules = [`src/pages/${routes[page].page}.tsx`];
       if (route === '/' && season !== 'base') {
         const edition = season === 'christmas' ? 'ChristmasLanding' : 'SeasonFeature';
         modules.push(`src/components/seasonal/${edition}.tsx`);

@@ -155,11 +155,11 @@ test('menu controls keep keyboard selection visible and honour the chosen motion
  const transitionMs = () => share.evaluate(el => parseFloat(getComputedStyle(el,'::before').transitionDuration) * 1000);
  expect(await transitionMs()).toBeGreaterThan(1);
 
- const motion = page.getByRole('button', {name:'Movimento suave', exact:true});
- await expect(motion).toHaveAttribute('aria-pressed', 'false');
+ const motion = page.getByRole('combobox', {name:'Movimento', exact:true});
+ await expect(motion).toHaveValue('system');
  await motion.focus();
- await page.keyboard.press('Space');
- await expect(motion).toHaveAttribute('aria-pressed', 'true');
+ await motion.selectOption('reduced');
+ await expect(motion).toHaveValue('reduced');
  await copy.focus();
  await page.keyboard.press('Tab');
  await expect(share).toBeFocused();
@@ -168,7 +168,7 @@ test('menu controls keep keyboard selection visible and honour the chosen motion
  await page.keyboard.press('Tab');
  await expect(share).not.toBeFocused();
  await motion.focus();
- await page.keyboard.press('Space');
- await expect(motion).toHaveAttribute('aria-pressed', 'false');
+ await motion.selectOption('system');
+ await expect(motion).toHaveValue('system');
  await expect.poll(transitionMs).toBeGreaterThan(1);
 });

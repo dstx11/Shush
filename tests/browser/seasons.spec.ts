@@ -4,7 +4,7 @@ import {test,expect} from '@playwright/test';
 const cases=[
  ['base','2026-11-12','Sem barulho.'],
  ['christmas','2026-12-12','O lobby ainda'],
- ['newyear','2026-12-30','Mudou o ano.'],
+ ['newyear','2026-12-30','Muda o ano.'],
  ['carnival','2027-02-09','Hoje ninguém joga'],
  ['valentines','2027-02-14','Há duos'],
  ['easter','2027-03-28','Deixámos pistas.'],
@@ -12,11 +12,12 @@ const cases=[
  ['halloween','2027-10-31','Há passos.']
 ] as const;
 for(const [season,date,headline] of cases){
- test('Edition '+season+' activates with correct intro and hero',async ({page},info)=>{
+ test('Edition '+season+' activates with an immediately usable hero',async ({page},info)=>{
   test.skip(!['desktop-1366','mobile-390'].includes(info.project.name),'Representative campaign coverage');
   await page.clock.install({time:new Date(date+'T12:00:00Z')});
   await page.goto('/');
   await expect(page.locator('.shush-root')).toHaveAttribute('data-season',season);
+  await expect(page.locator('.signature-intro')).toHaveCount(0);
   await expect(page.getByRole('heading',{level:1})).toContainText(headline);
   if(season==='christmas'){
    await expect(page.locator('.winter-tree-canvas')).toBeAttached();
@@ -37,7 +38,7 @@ for(const [season,date,headline] of cases){
 test('Valentine duo preview is immediately editable',async ({page})=>{
  await page.clock.setFixedTime(new Date('2027-02-14T12:00:00Z'));
  await page.goto('/');
- await page.getByRole('button',{name:'Saltar apresentação'}).click();
+  await expect(page.locator('.signature-intro')).toHaveCount(0);
  await page.getByRole('textbox',{name:'Primeiro nick'}).fill('More');
  await page.getByRole('textbox',{name:'Segundo nick'}).fill('DSTX');
  await expect(page.locator('.season-duo-output')).toContainText('More + DSTX');
@@ -87,4 +88,30 @@ test('Christmas styling loads on a direct roster visit and cannot leak into New 
  await page.clock.fastForward(120_000);
  await expect(page.locator('.shush-root')).toHaveAttribute('data-season','newyear');
  await expect.poll(()=>page.locator('.shush-root').evaluate(node=>getComputedStyle(node).getPropertyValue('--font-heading'))).toContain('Arial');
+});
+
+test('New Year countdown ends at Lisbon midnight without a reload', async ({page}) => {
+  await page.clock.install({time: new Date('2026-12-31T23:58:00Z')});
+  await page.goto('/#top');
+  const round = page.locator('.season-counter-round');
+  await expect(page.locator('#hero-title')).toContainText('Muda o ano.');
+  await expect(round).toHaveText('00');
+  await round.scrollIntoViewIfNeeded();
+  await page.clock.pauseAt(new Date('2026-12-31T23:59:59.600Z'));
+  await expect(page.getByRole('timer')).toContainText('01SEG');
+  await page.clock.runFor(1000);
+  await expect(round).toHaveText('01');
+  await expect(page.locator('#hero-title')).toContainText('Fica a equipa.');
+});
+
+test('New Year countdown can be hidden and follows reduced motion by default',async ({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.clock.setFixedTime(new Date('2026-12-29T12:00:00Z'));
+ await page.goto('/');
+ const readout=page.getByRole('timer');
+ await expect(readout).toContainText('00h00 em Lisboa');
+ await page.getByRole('button',{name:'Mostrar contagem'}).click();
+ await expect(readout).toContainText('SEG');
+ await page.getByRole('button',{name:'Ocultar contagem'}).click();
+ await expect(readout).toContainText('00h00 em Lisboa');
 });

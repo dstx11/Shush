@@ -25,14 +25,14 @@ test('luminous atmosphere moves, pauses offscreen and keeps the silk fallback an
   await expect(silk).toHaveCSS('animation-play-state', 'paused');
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await expect(silk).toHaveCSS('animation-play-state', 'running');
-  const action = hero.getByRole('link', { name: 'Conhecer o roster', exact: true });
+  const action = hero.locator('.campaign-title .site-button');
   if (info.project.name === 'desktop-1366') {
     const reflection = await action.evaluate(node => getComputedStyle(node, '::before').transform);
     await action.hover();
     await expect.poll(() => action.evaluate(node => getComputedStyle(node, '::before').transform)).not.toBe(reflection);
   }
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(silk).toHaveCSS('animation-play-state', 'running');
+  await expect(silk).toHaveCount(0);
   await expect(hero.getByRole('heading', { level: 1 })).toBeVisible();
   expect(await hero.locator('h1 em').evaluate(node => getComputedStyle(node).textShadow)).not.toBe('none');
   await page.screenshot({ path: info.outputPath('glow-static-accessible.png') });
@@ -43,17 +43,18 @@ test('cinematic motion proof records the actual interface', async ({ browser }, 
   const context = await browser.newContext({ baseURL: 'http://127.0.0.1:4173', viewport: { width: 1366, height: 900 }, reducedMotion: 'no-preference', recordVideo: { dir: info.outputPath('motion-proof'), size: { width: 1366, height: 900 } } });
   const page = await context.newPage();
   try {
+    await page.clock.setFixedTime(new Date('2026-10-08T12:00:00Z'));
     await page.goto('/');
     await expect(page.locator('.shush-root')).toHaveAttribute('data-entering', 'false');
     // Deliberate short holds capture the real visual beats in the review clip.
     await page.waitForTimeout(1100);
-    await page.getByRole('link', { name: 'Conhecer o roster', exact: true }).hover();
+    await page.locator('.team-link').hover();
     await page.waitForTimeout(700);
     await page.locator('.campaign-frame').first().hover();
     await page.waitForTimeout(700);
-    await page.getByRole('link', { name: 'Conhecer o roster', exact: true }).click();
+    await page.locator('.team-link').click();
     await expect(page.locator('#selected-player-name')).toHaveText('DSTX');
-    await page.keyboard.press('2');
+    await page.locator('.player-card-select[aria-pressed="true"]').press('2');
     await page.waitForTimeout(800);
     await expect(page.locator('#selected-player-name')).toHaveText('More');
     await page.screenshot({ path: info.outputPath('glow-roster.png') });

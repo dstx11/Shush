@@ -1,3 +1,6 @@
+import destinations from '../src/data/routes.json' with { type: 'json' };
+import { profileRoutes } from './check-rendered-links.mjs';
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { setTimeout } from 'node:timers/promises';
@@ -10,8 +13,11 @@ const branch = process.env.SHUSH_PREVIEW_BRANCH;
 const base = process.argv[2] ?? (branch ? `https://${branch.toLowerCase().replace(/[^a-z0-9]/g, '-').slice(0, 28).replace(/-+$/, '')}.shush-4n1.pages.dev` : undefined);
 if (!base || new URL(base).protocol !== 'https:') throw new Error('Pass an HTTPS preview URL or SHUSH_PREVIEW_BRANCH.');
 const production = new URL(base).hostname === 'shush.pt';
-const routes = ['/', '/esports/valorant/premier', '/esports/valorant/roster', '/content', '/company'];
+const routes = [...Object.keys(destinations), ...await profileRoutes(fileURLToPath(new URL('../dist/', import.meta.url)))];
 const localIndex = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
+const studioLocal = await readFile(new URL('../dist/silencio/index.html', import.meta.url), 'utf8');
+const studioEntry = studioLocal.match(/<script[^>]+src="([^"]+)"/)?.[1];
+assert.ok(studioEntry, 'studio entry script must exist');
 const entry = localIndex.match(/<script[^>]+src="([^"]+)"/)?.[1];
 assert.ok(entry, 'production entry script must exist');
 
@@ -25,7 +31,12 @@ for (let attempt = 0; attempt < 20; attempt++) {
   try {
     const response = await get('/');
     const html = await response.text();
-    if (response.status === 200 && html.includes(`src="${entry}"`)) { ready = true; break; }
+    if (response.status === 200 && html.includes(`src="${entry}"`)) {
+      // The app hash can be unchanged when only the studio was edited.
+      const studio = await get('/silencio/');
+      const editor = await studio.text();
+      if (studio.ok && editor.includes(`src="${studioEntry}"`)) { ready = true; break; }
+    }
     assert.ok(![401, 403, 429].includes(response.status), `Preview access refused: ${response.status}`);
   } catch (error) {
     if (error instanceof assert.AssertionError) throw error;
@@ -45,6 +56,19 @@ function checkSecurity(response) {
   assert.equal(response.headers.get('cross-origin-opener-policy'), 'same-origin');
   assert.match(response.headers.get('permissions-policy') ?? '', /camera=\(\)/);
 }
+
+const studioResponse = await get('/silencio/');
+assert.equal(studioResponse.status, 200, 'poster studio');
+checkSecurity(studioResponse);
+const studioPage = await studioResponse.text();
+assert.ok(studioPage.includes('name="robots" content="noindex,follow"'));
+for (const [, asset] of studioLocal.matchAll(/(?:src|href)="(\/assets\/[^"]+\.(?:js|css))"/g)) {
+  assert.ok(studioPage.includes(asset), 'poster studio asset differs from the current build');
+  const response = await get(asset);
+  assert.equal(response.status, 200, asset);
+  assert.match(response.headers.get('content-type') ?? '', asset.endsWith('.js') ? /javascript/ : /text\/css/);
+}
+console.log('PASS /silencio/ and matching editor assets.');
 
 for (const path of routes) {
   const local = await readFile(new URL(`../dist/${path === '/' ? 'index' : path.slice(1)}.html`, import.meta.url), 'utf8');
@@ -67,7 +91,10 @@ assert.match(await missing.text(), /noindex/);
 checkSecurity(missing);
 const redirect = await get('/content/more');
 assert.equal(redirect.status, 301);
-assert.equal(new URL(redirect.headers.get('location'), base).pathname, '/content');
+assert.equal(new URL(redirect.headers.get('location'), base).href, new URL('/content#creator-more', base).href);
+const second = await get('/content/th0maz7');
+assert.equal(second.status, 301);
+assert.equal(new URL(second.headers.get('location'), base).href, new URL('/content#creator-th0maz7', base).href);
 const asset = await get(entry);
 assert.equal(asset.status, 200, 'current production entry asset must be available');
 assert.equal(asset.headers.get('cache-control'), 'public, max-age=31536000, immutable', 'versioned entry cache');
