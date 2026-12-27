@@ -45,10 +45,10 @@ Assess each component's source/license, actual role, accessibility, dependency s
 Current stack is React + TypeScript + Vite + Tailwind + React Router, deployed as a static site. Keep this foundation by default, but the entire UI layer may be rebuilt.
 
 Protect authenticated project facts and workflows:
-- Six public destinations: Home, Premier, Roster, Creators, Drop 01, About.
+- Five public destinations in `src/data/routes.json` cover Home, Premier, Roster, Creators and About. Keep the seven player share documents separate from the navigation and sitemap.
 - Seven real players, portraits, verified Riot IDs and external profile links; deep links and dossiers.
 - Accurate Premier published information and uncertainty, Lisbon timezone and calendar/export behavior.
-- Real creators/channel URLs; real jersey assets, front/back, personalization, Unicode, share/local drafts, reset/undo/exports.
+- Preserve real creator/channel URLs, player-card exports, posters and archived jersey data. The retired Drop 01 route returns a 404 with recovery links. Older six-destination briefs describe a historical release.
 - Seasonal scheduling and exactly one main Christmas-tree Canvas when active.
 - Navigation correctness, metadata, redirects, 404, and accessibility.
 
@@ -61,6 +61,8 @@ No invented results, ranking, statistics, people, photos, biographies, sponsors,
 Measure the current code and screenshots only for functional/performance regression comparison, never to justify retaining old visuals. Maintain the site usable at desktop/mobile (320, 375, 390, 430, 768, 1024, 1366, 1440 and 1920 px as relevant), touch, keyboard, 200% reflow, reduced-motion and poor/disabled WebGL. Review hover, focus-visible, selected, pressed, loading, failure and success states.
 
 Do not let animation block input or distort real player photos. Prefer transform/opacity over continuous paint-heavy effects. Check initial-route LCP candidates, responsiveness and layout stability. Keep the existing bundle/test budgets unless a measured and justified tradeoff is documented; never raise limits just to hide regression.
+
+When editing routes, check the generated HTML, fragment identifiers and share metadata with JavaScript disabled. Keep the seven player share paths and the existing `?player=` selection URLs working together. Verify the signed-off photos and metadata against `src/data/players.ts`.
 
 Run relevant commands from the actual repo:
 - \`pnpm run typecheck\`
