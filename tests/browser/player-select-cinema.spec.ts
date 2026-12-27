@@ -125,9 +125,7 @@ test('profile shows essential information and opens the card directly', async ({
   await page.goto('/esports/valorant/roster?player=more');
   await expect(page.locator('.competitive-identity')).toContainText('moreNO#less');
   await expect(page.locator('.competitive-identity')).toBeInViewport({ratio:1});
-  if (info.project.name === 'desktop-1366') {
-    await expect(page.locator('.character-strip')).toBeInViewport({ratio:1});
-  }
+  await expect(page.locator('.character-strip')).toBeInViewport({ratio:1});
   const action = page.locator('.character-copy').getByRole('button', {name:'Criar cartão do jogador'});
   await action.click();
   const editor = page.getByRole('dialog', {name:'Cartão do jogador'});
@@ -135,4 +133,18 @@ test('profile shows essential information and opens the card directly', async ({
   await expect(editor.getByRole('button', {name:/Descarregar PNG/})).toBeEnabled();
   await page.keyboard.press('Escape');
   await expect(action).toBeFocused();
+});
+
+test('selecting a portrait keeps the current page and its scroll position', async ({page},info) => {
+  test.skip(!['mobile-390','mobile-webkit','desktop-1366'].includes(info.project.name), 'Representative layouts');
+  await page.goto('/esports/valorant/roster?player=more');
+  const current = page.locator('.player-card-select[aria-pressed=true]');
+  await expect(current).toHaveAccessibleName('More');
+  await expect(page.locator('.shush-root')).toHaveAttribute('data-entering','false');
+  await current.focus();
+  const top = await page.evaluate(() => scrollY);
+  await page.keyboard.press('ArrowRight');
+  await expect(current).toHaveAccessibleName('Th0maz');
+  await expect(page.locator('.route-frame')).not.toHaveClass(/route-enter/);
+  expect(await page.evaluate(() => scrollY)).toBe(top);
 });

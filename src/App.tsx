@@ -2,7 +2,7 @@ import { useQuietMotion } from './hooks/useQuietMotion';
 import { SignatureIntro } from './components/ui/SignatureIntro';
 import { useRouteMetadata } from './hooks/useRouteMetadata';
 import { SeasonProvider, useSeason } from './seasonal/SeasonProvider';
-import { lazy, Suspense, useLayoutEffect, useRef, type ComponentType } from 'react';
+import { lazy, Suspense, useLayoutEffect, type ComponentType } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { LabGate } from './components/lab/LabGate';
 import { Footer } from './components/layout/Footer';
@@ -50,7 +50,6 @@ function SeasonApp({ initialPage, initialPath, teamFocused }: AppProps) {
     return <Component />;
   };
   const location = useLocation();
-  const initialLocationKey = useRef(location.key);
   useRouteMetadata(location.pathname);
 
   return (
@@ -61,7 +60,7 @@ function SeasonApp({ initialPage, initialPath, teamFocused }: AppProps) {
       <Header />
       <main id="main-content" tabIndex={-1}>
         <Suspense fallback={<RouteFallback />}>
-          <PageTransition initialNavigation={location.key === initialLocationKey.current}>
+          <PageTransition>
             <Routes location={location}>
                 <Route path="/" element={page('/', HomePage)} />
                 <Route path="/esports/valorant/premier" element={page('/esports/valorant/premier', PremierPage)} />

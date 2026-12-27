@@ -36,6 +36,15 @@ test('poster studio keeps all seven players reachable at every size', async ({ p
       .map((el) => el.getAttribute('aria-label')),
   );
   expect(clipped).toEqual([]);
+  // The moving marker must stay inside its seventh of the grid. An overflowing
+  // pseudo-element can silently increase the layout viewport on mobile.
+  const layout = await page.evaluate(() => ({
+    page: document.documentElement.scrollWidth,
+    viewport: document.documentElement.clientWidth,
+    strip: document.querySelector('.picker')!.scrollWidth,
+  }));
+  expect(layout.page).toBeLessThanOrEqual(layout.viewport);
+  expect(layout.strip).toBeLessThanOrEqual(layout.viewport);
 });
 
 test('open a player from the dossier, fix the lighting and download both posters', async ({ page }, info) => {

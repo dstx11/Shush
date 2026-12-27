@@ -1,7 +1,33 @@
 /* Solstice: midnight plum, warm silver and exactly one interactive tree. */
 .shush-root[data-season="christmas"]{--bg:#100b17;--surface:#1e1429;--surface-2:#2d1f3b;--field:#181020;--text:#f5edf3;--muted:#c0b1c7;--signal:#e4cbaa;--line:#594263;--control-line:#8c7696;--accent-hover:#f1dfc9;--on-accent:#251a2e;--paper:#f5edf3;--ink:#100b17;--season-accent:#e4cbaa;--season-haze:#493350;--season-rgb:228,203,170;--font-heading:"SHUSH Hearth",Georgia,serif;--ease-winter:cubic-bezier(.2,.7,.2,1)}
 .shush-root[data-season="christmas"] :focus-visible{outline-color:#eddbbf}
-.solstice-hero{padding-top:8rem;background:radial-gradient(ellipse at 70% 45%,#4b2f5155,transparent 60%),#100b17}.solstice-heading{border-bottom:1px solid #594263;padding-block:1.5rem 2rem}.solstice-heading>.section-kicker{font:10px var(--font-mono);letter-spacing:.15em}.solstice-heading h1{font:500 clamp(3.5rem,6.5vw,6.5rem)/1.05 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.06em;margin-top:1.5rem;color:#f5edf3}.solstice-heading h1 em{font:italic 400 1.1em 'SHUSH Hearth',Georgia,serif;color:#e1c9b0}.solstice-grid{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:4rem;align-items:center;padding-block:3rem}.solstice-story{min-width:0}.solstice-index,.solstice-note{font:9px/1.7 var(--font-mono);letter-spacing:.12em;color:#d0b994}.solstice-story p{max-width:30ch;font-size:15px;line-height:1.9;color:#d0c0d6;margin-block:1.5rem}.solstice-story .action-row{gap:.75rem;margin-top:2rem}.solstice-story .editorial-link{font-size:12px;margin-top:1rem}.solstice-note{display:block;margin-top:2rem}.solstice-window{min-width:0}.solstice-people{padding-block:3rem 4rem}.solstice-section-heading{display:flex;align-items:end;justify-content:space-between;gap:2rem;border-top:1px solid #594263;padding-top:2rem}.solstice-section-heading h2{font:500 clamp(2.5rem,4vw,4rem)/1.1 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.05em;margin-top:1rem}.solstice-section-heading h2 em{font:italic 400 1.05em 'SHUSH Hearth',Georgia,serif;color:#dcc7ae}.solstice-section-heading .editorial-link{font-size:12px}.solstice-portraits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem;margin-top:2rem}.solstice-portraits>a{position:relative;height:320px;overflow:hidden;border:1px solid #705578;border-radius:5px;background:#24182e;text-decoration:none;color:#fff}.solstice-portraits img{width:100%;height:100%;object-fit:cover}.solstice-portraits a>span{position:absolute;inset:50% 0 0;display:flex;align-items:end;gap:1rem;padding:1.5rem;background:linear-gradient(transparent,#100b17ee)}.solstice-portraits strong{font:500 2rem "Helvetica Neue",Arial,sans-serif;letter-spacing:-.05em}.solstice-portraits small{font:10px var(--font-mono);color:#ddc7ad}.solstice-portraits svg{margin-left:auto}.solstice-portraits a:hover{border-color:#e4cbaa}
+.solstice-hero {
+  padding-top: calc(clamp(6rem, 8vw, 9rem) + env(safe-area-inset-top));
+  background: radial-gradient(ellipse at 70% 45%, #4b2f5155, transparent 60%), #100b17;
+}
+.solstice-grid {
+  display: grid;
+  grid-template-columns: minmax(0,.7fr) minmax(0,1.3fr);
+  gap: 4rem;
+  align-items: center;
+  padding-bottom: 2rem;
+}
+.solstice-story, .solstice-window { min-width: 0; }
+.solstice-heading { border-bottom: 1px solid #594263; padding-bottom: 1.5rem; }
+.solstice-heading > .section-kicker { font: 500 .75rem/1.5 var(--font-mono); letter-spacing: .14em; }
+.solstice-heading h1 {
+  font: 500 clamp(2.6rem,4.6vw,4.3rem)/1.05 var(--font-ui);
+  letter-spacing: -.055em;
+  word-spacing: .035em;
+  margin-top: 1.25rem;
+  color: #f5edf3;
+}
+.solstice-heading h1 em { font: italic 400 1.1em 'SHUSH Hearth',Georgia,serif; color: #e1c9b0; }
+.solstice-story p { max-width: 33ch; font-size: 1rem; line-height: 1.65; color: #d3c5da; margin-block: 1.25rem; }
+.solstice-story .action-row { gap: .75rem 1.25rem; margin-top: 2rem; }
+.solstice-story .team-link { background: linear-gradient(155deg,#fff3df,#dec3a2); border-color: #e4cbaa; color: var(--on-accent); font-weight: 650; }
+.solstice-story .editorial-link { font-size: .875rem; }
+.solstice-people{padding-block:3rem 4rem}.solstice-section-heading{display:flex;align-items:end;justify-content:space-between;gap:2rem;border-top:1px solid #594263;padding-top:2rem}.solstice-section-heading h2{font:500 clamp(2.5rem,4vw,4rem)/1.1 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.05em;margin-top:1rem}.solstice-section-heading h2 em{font:italic 400 1.05em 'SHUSH Hearth',Georgia,serif;color:#dcc7ae}.solstice-section-heading .editorial-link{font-size:12px}.solstice-portraits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem;margin-top:2rem}.solstice-portraits>a{position:relative;height:320px;overflow:hidden;border:1px solid #705578;border-radius:5px;background:#24182e;text-decoration:none;color:#fff}.solstice-portraits img{width:100%;height:100%;object-fit:cover}.solstice-portraits a>span{position:absolute;inset:50% 0 0;display:flex;align-items:end;gap:1rem;padding:1.5rem;background:linear-gradient(transparent,#100b17ee)}.solstice-portraits strong{font:500 2rem "Helvetica Neue",Arial,sans-serif;letter-spacing:-.05em}.solstice-portraits small{font:10px var(--font-mono);color:#ddc7ad}.solstice-portraits svg{margin-left:auto}.solstice-portraits a:hover{border-color:#e4cbaa}
 /* The frame and canvas keep fixed dimensions during selection and formation. */
 .shush-root[data-season="christmas"] .winter-tree-stage{ position: relative; width: 100%; height: clamp(550px,48vw,715px); isolation: isolate; align-self: center; grid-column: 2; grid-row: 1 / span 2; overflow: hidden; border: 1px solid #c2b08355; border-radius: 12px; background: #101c20; box-shadow: inset 0 1px #ffffff12; }
 .shush-root[data-season="christmas"] .winter-tree-stage::before{ content: ''; position: absolute; z-index: 2; inset: 8px; border: 1px solid #dec9951a; border-radius: inherit; pointer-events: none; }
@@ -23,8 +49,21 @@
 .shush-root[data-season="christmas"] .winter-motion-toggle svg{ flex: none; }
 .shush-root[data-season="christmas"] .winter-stage-caption{ display: none; }
 
-@media(max-width:900px){.solstice-grid{grid-template-columns:1fr;gap:2rem}.solstice-window{order:-1}.solstice-story p{max-width:55ch}.solstice-story .action-row{margin-top:1.5rem}.shush-root[data-season="christmas"] .winter-tree-stage{height:580px}.solstice-note{margin-top:1.5rem}}
-@media(max-width:767px){.solstice-hero{padding-top:5rem}.solstice-heading h1{font-size:clamp(2rem,11vw,4rem)}.solstice-grid{padding-block:2rem}.solstice-heading{padding-bottom:1.5rem}.solstice-story p{font-size:13px}.solstice-section-heading{align-items:start;flex-direction:column;gap:1rem}.solstice-section-heading h2{font-size:2.5rem}.solstice-portraits{gap:8px}.solstice-portraits>a{height:220px}.solstice-portraits a>span{padding:8px;gap:4px;flex-direction:column;align-items:start}.solstice-portraits strong{font-size:1.15rem}.solstice-portraits small{font-size:8px}.solstice-portraits svg{display:none}.shush-root[data-season="christmas"] .winter-tree-stage{height:clamp(460px,130vw,580px);border-radius:8px}.shush-root[data-season="christmas"] .winter-stage-top{top:1rem;left:.75rem;right:.75rem;font-size:8px}.shush-root[data-season="christmas"] .winter-tree-title{top:3rem}.shush-root[data-season="christmas"] .winter-tree-title strong{font-size:1.25rem}.shush-root[data-season="christmas"] .winter-stage-bottom{left:.75rem;right:.75rem;bottom:.75rem}.shush-root[data-season="christmas"] .winter-scene-note{font-size:10px}.shush-root[data-season="christmas"] .winter-motion-toggle{min-height:44px;padding-inline:.6rem;font-size:10px}}
+@media (max-width:1024px) {
+  .solstice-story .team-link { padding: .5rem 1rem; min-height: 3rem; gap: .75rem; }
+  .solstice-story .action-row { column-gap: .75rem; }
+}
+@media (max-width:900px) {
+  .solstice-grid { grid-template-columns: minmax(0,1fr); gap: 1rem; }
+  .solstice-story { display: contents; }
+  .solstice-heading { border: 0; padding: 0; }
+  .solstice-heading h1 { font-size: clamp(2rem,11vw,4rem); margin-top: .5rem; }
+  .solstice-story .action-row { margin: 0; column-gap: 1.25rem; }
+  .solstice-text { order: 1; }
+  .solstice-story p { max-width: 55ch; margin-block: .5rem; }
+  .shush-root[data-season="christmas"] .winter-tree-stage { height: 580px; }
+}
+@media(max-width:767px){.solstice-section-heading{align-items:start;flex-direction:column;gap:1rem}.solstice-section-heading h2{font-size:2.5rem}.solstice-portraits{gap:8px}.solstice-portraits>a{height:220px}.solstice-portraits a>span{padding:8px;gap:4px;flex-direction:column;align-items:start}.solstice-portraits strong{font-size:1.15rem}.solstice-portraits small{font-size:8px}.solstice-portraits svg{display:none}.shush-root[data-season="christmas"] .winter-tree-stage{height:clamp(460px,130vw,580px);border-radius:8px}.shush-root[data-season="christmas"] .winter-stage-top{top:1rem;left:.75rem;right:.75rem;font-size:8px}.shush-root[data-season="christmas"] .winter-tree-title{top:3rem}.shush-root[data-season="christmas"] .winter-tree-title strong{font-size:1.25rem}.shush-root[data-season="christmas"] .winter-stage-bottom{left:.75rem;right:.75rem;bottom:.75rem}.shush-root[data-season="christmas"] .winter-scene-note{font-size:10px}.shush-root[data-season="christmas"] .winter-motion-toggle{min-height:44px;padding-inline:.6rem;font-size:10px}}
 @media(max-width:360px){.shush-root[data-season="christmas"] .winter-stage-serial{display:none}.shush-root[data-season="christmas"] .winter-scene-note{max-width:8ch}.solstice-portraits>a{height:180px}}
 /* An illustrated holiday card replaces generic seasonal marketing noise. */
 .shush-root[data-season="christmas"] .winter-postcard{ padding: 1.5rem 0 clamp(5rem,9vw,9rem); }

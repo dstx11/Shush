@@ -19,13 +19,10 @@ const $ = (s) => document.querySelector(s),
   toggle = $('#toggle'),
   save = $('#save'),
   logo = $('#logo');
-const motion = matchMedia('(prefers-reduced-motion: reduce)'),
-  PI = Math.PI,
-  TAU = 2 * PI;
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const min = Math.min,
   max = Math.max,
   sin = Math.sin,
-  cos = Math.cos,
   clamp = (x) => max(0, min(1, x)),
   smooth = (x) => clamp(x) ** 2 * (3 - 2 * clamp(x));
 const canvas = (w, h = w) =>
@@ -38,7 +35,6 @@ const image = async (src) => {
 };
 let seed = 7123;
 const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-const dust = Array.from({ length: 390 }, () => [rand(), rand(), rand(), rand()]);
 const grain = canvas(180);
 {
   const ctx = grain.getContext('2d'),
@@ -46,7 +42,7 @@ const grain = canvas(180);
   for (let i = 0; i < raw.data.length; i += 4) {
     const v = rand() * 255;
     raw.data[i] = raw.data[i + 1] = raw.data[i + 2] = v;
-    raw.data[i + 3] = 12;
+    raw.data[i + 3] = 9;
   }
   ctx.putImageData(raw, 0, 0);
 }
@@ -141,51 +137,39 @@ function text(
 function mono(c, s, x, y, z, align = 'left', col = '#f2eafc', ls = 0.13, maxWidth = 1e5) {
   text(c, s, x, y, z, col, 'Plex', 500, align, z * ls, maxWidth);
 }
-function metal(c, w, h, t, u, shine) {
+// The lettering and photograph are still; only the narrow field of reflected light moves.
+function metal(c, w, h) {
   const narrow = w / h < 0.94,
-    tw = w * (narrow ? 0.963 : 0.937),
-    th = min(h * 0.525, tw * 0.56);
-  const top = narrow ? max(h * 0.148, h * 0.25 - th * 0.38) : h * 0.159,
-    x = (w - tw) / 2;
+    tw = w * (narrow ? 0.95 : 0.924),
+    th = min(h * 0.49, tw * 0.56);
+  const top = narrow ? max(h * 0.158, h * 0.26 - th * 0.38) : h * 0.17;
   c.save();
-  c.translate(x, top);
+  c.translate((w - tw) / 2, top);
   c.scale(tw / 514, th / 175);
-  const g = stops(c.createLinearGradient(0, 0, 12, 175), [
-    [0, '#eaddff'],
-    [0.15, '#baa5df'],
-    [0.34, '#705a90'],
-    [0.54, '#2d204d'],
-    [0.76, '#685297'],
-    [1, '#130d1d'],
+  const g = stops(c.createLinearGradient(0, 0, 9, 175), [
+    [0, '#eae2fb'],
+    [0.11, '#c7b5dc'],
+    [0.26, '#7f6d9c'],
+    [0.51, '#443562'],
+    [0.66, '#574169'],
+    [1, '#291e3c'],
   ]);
   for (let j = 0; j < 5; j++) {
-    c.save();
-    c.translate(j * 103, 0);
     const path = glyphs['SHUSH'[j]];
-    over(c, 0.82 - u * 0.48);
+    over(c, 0.82);
     c.fillStyle = g;
     c.fill(path);
-    over(c, 0.78);
-    c.strokeStyle = '#d3b8f5';
-    c.lineWidth = 0.36;
+    over(c, 0.56);
+    c.strokeStyle = '#e2d5ee';
+    c.lineWidth = 0.42;
     c.stroke(path);
-    c.clip(path);
-    const sx = 514 * (0.5 + 0.67 * sin(t * 0.63)) - 103 * j;
-    const glint = stops(c.createLinearGradient(sx - 55, 0, sx + 30, 30), [
-      [0, '#d7c3ff00'],
-      [0.55, '#decaff'],
-      [0.64, '#cca8e660'],
-      [1, '#9979d300'],
-    ]);
-    over(c, 0.11 + 0.55 * shine, 'screen');
-    rect(c, -5, 0, 111, 175, glint);
-    c.restore();
+    c.translate(103, 0);
   }
   c.restore();
 }
-function ground(c, w, h, t, power) {
-  rect(c, 0, 0, w, h, '#07060d');
-  over(c, 0.5 + power * 0.22);
+function ground(c, w, h) {
+  rect(c, 0, 0, w, h, '#090810');
+  over(c, 0.58);
   c.drawImage(silk, 0, 0, w, h);
   over(c, 1);
   rect(
@@ -195,123 +179,85 @@ function ground(c, w, h, t, power) {
     w,
     h,
     stops(c.createLinearGradient(0, 0, 0, h), [
-      [0, '#070710e0'],
-      [0.36, '#160d2d50'],
-      [0.73, '#130a279c'],
-      [1, '#06060aff'],
+      [0, '#090811ec'],
+      [0.36, '#1d103949'],
+      [0.73, '#130d209c'],
+      [1, '#090810'],
     ]),
   );
-  beam(c, w * 0.48, h * 0.49, w * 0.71, h * 0.74, '#5123a2', 0.83);
-  beam(c, w * 0.5, h * 0.6, w * 0.34, h * 0.47, '#8729e8', 0.8);
+  beam(c, w * 0.52, h * 0.5, w * 0.68, h * 0.8, '#563888', 0.76);
+  beam(c, w * 0.47, h * 0.53, w * 0.37, h * 0.45, '#8036a6', 0.63);
 }
 function atmosphere(c, w, h, t, u, shine, pos) {
   const y = h * (0.51 + pos * 0.08),
     m = min(w, h),
-    breathe = sin(t * 1.6);
-  const pinch = (1 - shine) ** 2,
-    amp = h * (0.023 + 0.26 * u) * pinch;
-  beam(c, w * 0.48, y, w * 0.94, h * (0.18 + u * 0.16), '#4515ca', 0.66 + u * 0.24);
-  beam(c, w * 0.51, y, w * 0.75, h * 0.027, '#995ef5', 0.25 + shine * 0.65);
+    fold = (1 - shine) ** 2;
+  // Both ribbons converge at the silhouette. Use native curves at every scale.
+  const amp = h * (0.066 + 0.215 * u) * fold;
   c.save();
   c.globalCompositeOperation = 'lighter';
-  const count = c.canvas === fx?.el ? 26 : w < 670 ? 33 : 47;
-  for (let j = 0; j < count; j++) {
-    const r = j / (count - 1),
-      q = r * 2 - 1;
-    c.lineWidth = max(0.58, m * (j % 12 === 0 ? 0.0015 : 0.00078));
-    c.strokeStyle = j % 12 === 0 ? '#eadfff' : j % 5 === 0 ? '#ff8fdc' : '#9274ff';
-    c.globalAlpha = (0.16 + 0.2 * (1 - Math.abs(q)) + 0.15 * u) * (0.9 - 0.65 * shine);
-    c.beginPath();
-    const dx = c.canvas === fx?.el ? max(3, w / 134) : w < 650 ? 4 : 6;
-    for (let px = -dx; px <= w + dx; px += dx) {
-      const f = px / w,
-        side = Math.abs(f - 0.5) * 2;
-      const shift = 2.2 * t + q * 1.72 + f * (7 + 3 * u);
-      const v =
-        sin(shift) * 0.65 + sin(q * 1.9 - t * 1.3 + f * 16) * 0.25 + sin(f * 3.2 + q * 2.7 + t * 0.54) * 0.28;
-      const envelope = 0.37 + 0.84 * sin(side * PI * 0.88) ** 2;
-      const yy =
-        y +
-        amp * envelope * v +
-        pinch * (q * m * (0.001 + 0.009 * u) + (f - 0.5) * m * (0.06 * breathe + pos * 0.1) * u);
-      c.lineTo(px, yy);
+  const dye = stops(c.createLinearGradient(0, 0, w, 0), [
+    [0, '#8769f34a'],
+    [0.19, '#c5afff'],
+    [0.4, '#a475fe'],
+    [0.74, '#adb3ff'],
+    [0.98, '#a17ff54a'],
+  ]);
+  c.strokeStyle = dye;
+  for (const side of [-1, 1]) {
+    const center = (0.53 + 0.32 * side + 0.04 * pos) * w;
+    const strength = 0.48 + 0.45 * u + 0.22 * shine + side * pos * 0.2;
+    beam(c, center, y, w * 0.31, h * 0.22, '#6920f3', strength * 0.66);
+    beam(c, center, y, w * 0.19, h * 0.035, '#b481fe', strength * 0.61);
+    const a = sin(t * 1.58 + side + pos),
+      b = sin(t * 1.18 - side);
+    const root = w * (0.5 - side * 0.051),
+      end = side < 0 ? -2 : w + 2;
+    for (let j = 0; j < 22; j++) {
+      const r = j / 21,
+        q = r * r;
+      c.globalAlpha = (0.57 - 0.4 * r) * (0.8 + 0.2 * u - 0.53 * shine);
+      c.lineWidth = max(0.55, m * (j === 0 ? 0.0015 : 0.00086));
+      c.beginPath();
+      c.moveTo(root, y);
+      c.bezierCurveTo(
+        root + side * w * 0.17,
+        y + amp * (a * 0.62 - 0.66 + q * 1.34),
+        root + side * w * 0.25,
+        y + amp * (0.76 * b + 0.84 - q * 2.7),
+        end,
+        y + amp * (0.44 * a - 0.4 * b + 1.26 * q - 0.38),
+      );
+      c.stroke();
     }
-    c.stroke();
-  }
-  for (const [x0, yy, s, f] of dust) {
-    let x = (x0 + 0.025 * t * (f - 0.5) + 0.055 * pos * (f - 0.5) + 1) % 1;
-    let py = y + (yy - 0.5) * h * (0.6 + 0.6 * u) * (0.48 + s * 0.7) + sin(t * f + 10 * x0) * u * 24;
-    c.globalAlpha = (0.2 + 0.65 * s) * (0.48 + 0.48 * u + 0.25 * shine);
-    let size = max(0.55, m * 0.0023 * s);
-    rect(c, x * w, py, size * (1 + u * 19 * f ** 4), size, s > 0.85 ? '#f9d6ff' : '#ac7aff');
   }
   c.restore();
-  for (let side of [-1, 1]) {
-    const lamp = w * (0.5 + side * (0.29 + u * 0.09));
-    beam(c, lamp, y, 0.15 * w, 0.055 * h, '#b370ff', 0.26 + 0.54 * u + shine * 0.4);
-  }
 }
 function slit(c, w, h, cy, energy) {
-  let m = min(w, h);
+  const m = min(w, h);
   c.save();
-  over(c, 1, 'lighter');
+  over(c, 0.7, 'lighter');
   const grad = stops(c.createLinearGradient(0, 0, w, 0), [
-    [0, '#8259ff55'],
-    [0.1, '#ecbcff'],
-    [0.24, '#fbebff'],
-    [0.5, '#c7c6ff'],
-    [0.8, '#eed4ff'],
-    [1, '#6b4fe19f'],
+    [0, '#a189ff00'],
+    [0.19, '#e1caff'],
+    [0.5, '#c1afff'],
+    [0.78, '#fae3ff'],
+    [1, '#a089ff00'],
   ]);
-  rect(c, 0, cy, w, max(0.8, m * 0.0015), grad);
-  beam(c, w * 0.52, cy, w * 0.63, m * (0.022 + energy * 0.02), '#a078ff', 0.26 + energy * 0.56);
-  for (const x of [0.2, 0.81]) {
-    beam(c, w * x, cy, m * 0.06, m * 0.009, '#ffa5f7', 0.23 + energy * 0.64);
-  }
+  rect(c, 0, cy, w, max(0.8, m * 0.0014), grad);
+  beam(c, w * 0.51, cy, w * 0.56, m * (0.022 + energy * 0.02), '#a078ff', 0.23 + energy * 0.58);
   c.restore();
 }
-let echoOwner, lightEcho;
-function getEcho(person) {
-  if (echoOwner === person) return lightEcho;
-  const cut = person.cut;
-  let echo = canvas(490),
-    e = echo.getContext('2d');
-  e.drawImage(cut, 0, 0, 490, 490);
-  e.globalCompositeOperation = 'source-atop';
-  e.fillStyle = '#7748f2';
-  e.fillRect(0, 0, 490, 490);
-  e.globalCompositeOperation = 'luminosity';
-  e.globalAlpha = 0.6;
-  e.drawImage(cut, 0, 0, 490, 490);
-  e.globalAlpha = 1;
-  e.globalCompositeOperation = 'destination-in';
-  e.drawImage(cut, 0, 0, 490, 490);
-  echoOwner = person;
-  lightEcho = echo;
-  return echo;
-}
-function trails(c, person, x, y, d, w, h, power, dir, t) {
+function trails(c, person, x, y, d, w, h, power, dir) {
   if (power < 0.01) return;
-  const echo = getEcho(person);
   c.save();
   const m = min(w, h);
-  const copies = c.canvas === fx?.el ? 3 : 4;
-  for (let side of [-1, 1])
-    for (let j = copies; j > 0; j--) {
-      let spread = side * j * (0.376 / copies) * m * power * (1 + dir * side * 0.4);
-      let dy = -j * m * 0.011 * power;
-      over(c, (0.06 + 0.23 * (1 - j / 5)) * power, 'lighter');
-      c.drawImage(echo, x + spread, y + dy, d, d);
-      over(c, (0.34 + 0.42 * (1 - j / 4)) * power, 'lighter');
-      c.drawImage(person.edge, x + spread, y + dy, d, d);
+  for (let side of [-1, 1]) {
+    const span = side * m * power * 0.097 * (1 + dir * side * 0.44);
+    for (let j = 2; j > 0; j--) {
+      over(c, (0.68 - j * 0.21) * power, 'lighter');
+      c.drawImage(person.edge, x + span * j, y - j * m * 0.011 * power, d, d);
     }
-  over(c, power * 0.55, 'lighter');
-  for (let i = 0; i < 27; i++) {
-    const k = i / 27,
-      sy = (0.12 + 0.78 * k) * 490,
-      sh = 1 + 3 * sin(i * 0.42) ** 2;
-    let dd = sin(i * 14.27 + t * 5) * power * m * 0.31;
-    c.drawImage(echo, 0, sy, 490, sh, x + dd, y + (sy / 490) * d, d, (sh * d) / 490);
   }
   c.restore();
 }
@@ -337,7 +283,7 @@ function finish(c, w, h) {
   rect(c, 0, 0, w, h, c.createPattern(grain, 'repeat'));
   c.restore();
 }
-function credits(c, w, h, print) {
+function credits(c, w, h) {
   const m = min(w, h),
     sz = min(w * 0.16, m * 0.135);
   c.save();
@@ -361,29 +307,40 @@ function portrait(c, w, h, idx, t, u, hit, dir, print) {
     narrow = w / h < 0.94;
   const d = min(h * (narrow ? 1.03 : 1.04), w * (narrow ? 1.58 : 1.1)),
     x = (w - d) / 2;
-  const y = narrow ? max(h * 0.127, h * 0.81 - d * 0.9) : h * 0.07;
+  const y = narrow ? max(h * 0.127, h * 0.792 - d * 0.91) : h * 0.07;
   const cy = h * (0.51 + dir * 0.08);
-  if (print || quiet || (!held && lights.has(idx)) || (u <= 0.003 && hit < 0.002)) {
-    ground(c, w, h, t, u);
-    metal(c, w, h, t, u, hit);
-    atmosphere(c, w, h, t, u, hit, dir);
-    slit(c, w, h, cy, hit);
-    trails(c, p, x, y, d, w, h, u, dir, t);
-    front(c, w, h, p, m, narrow, x, y, d, hit, print);
+  // Same curves for live, locked and PNG. Only the moving light uses a small
+  // layer. Keep the lettering sharp and the photo at display resolution.
+  if (!print && !fx) {
+    fx = surface(w, h, min(dpr, Math.sqrt(156000 / (w * h))));
+    fx.base = surface(w, h, min(dpr, Math.sqrt(760000 / (w * h))), false);
+    ground(fx.base.c, w, h);
+    metal(fx.base.c, w, h);
+  }
+  const layer = print ? c : fx.c;
+  if (print) {
+    ground(c, w, h);
+    metal(c, w, h);
+  } else {
+    c.drawImage(fx.base.el, 0, 0, w, h);
+    layer.clearRect(0, 0, w, h);
+  }
+  atmosphere(layer, w, h, t, u, hit, dir);
+  trails(layer, p, x, y, d, w, h, u, dir);
+  if (!print) {
+    over(c, 1, 'lighter');
+    c.drawImage(fx.el, 0, 0, w, h);
+    over(c, 1);
+  }
+  slit(c, w, h, cy, hit);
+  if (print) {
+    front(c, w, h, p, m, narrow, x, y, d, true);
     finish(c, w, h);
   } else {
-    if (!fx) fx = surface(w, h, min(dpr, Math.sqrt(176000 / (w * h))), false);
-    const a = fx.c;
-    ground(a, w, h, t, u);
-    metal(a, w, h, t, u, hit);
-    atmosphere(a, w, h, t, u, hit, dir);
-    trails(a, p, x, y, d, w, h, u, dir, t);
-    c.drawImage(fx.el, 0, 0, w, h);
-    slit(c, w, h, cy, hit);
     if (!cache || cache.idx !== idx) {
       cache = surface(w, h, dpr);
       cache.idx = idx;
-      front(cache.c, w, h, p, m, narrow, x, y, d, 0, false);
+      front(cache.c, w, h, p, m, narrow, x, y, d, false);
       finish(cache.c, w, h);
     }
     c.drawImage(cache.el, 0, 0, w, h);
@@ -397,13 +354,13 @@ function portrait(c, w, h, idx, t, u, hit, dir, print) {
     }
   }
 }
-function front(c, w, h, p, m, narrow, x, y, d, hit, print) {
+function front(c, w, h, p, m, narrow, x, y, d, print) {
   c.save();
-  over(c, 0.85, 'lighter');
+  over(c, 0.66, 'lighter');
   c.drawImage(p.edge, x - 2, y - 2, d + 4, d + 4);
   over(c, 1);
   c.drawImage(p.cut, x, y, d, d);
-  over(c, 0.51 + 0.42 * hit, 'lighter');
+  over(c, 0.34, 'lighter');
   c.drawImage(p.edge, x, y, d, d);
   c.restore();
   matte(c, w, h, narrow ? 0.5 : 0.48);
@@ -424,8 +381,8 @@ function front(c, w, h, p, m, narrow, x, y, d, hit, print) {
   }
   const xx = w * (narrow ? 0.05 : 0.046),
     yy = h * (narrow ? 0.817 : 0.804);
-  const nameSize = min(h * (narrow ? 0.142 : 0.178), w * (narrow ? 0.214 : 0.122)),
-    small = min(w * 0.028, h * 0.019);
+  const nameSize = min(h * (narrow ? 0.143 : 0.17), w * (narrow ? 0.207 : 0.115)),
+    small = min(w * 0.0295, h * 0.0195);
   const width = narrow ? w * 0.69 : w * 0.41;
   c.save();
   const shade = stops(c.createLinearGradient(0, yy - nameSize * 0.76, 0, yy), [
@@ -434,31 +391,14 @@ function front(c, w, h, p, m, narrow, x, y, d, hit, print) {
   ]);
   c.shadowColor = '#0c061679';
   c.shadowBlur = m * 0.028;
-  text(c, p.name, xx - nameSize * 0.036, yy, nameSize, shade, 'Manrope', 800, 'left', -nameSize * 0.072, width);
+  text(c, p.name, xx - nameSize * 0.036, yy, nameSize, shade, 'Manrope', 680, 'left', -nameSize * 0.065, width);
   c.restore();
   mono(c, p.role.toUpperCase(), xx, yy + small * 2.37, small, 'left', '#e2d5f8', 0.105, width);
-  const num = min(h * 0.124, w * (narrow ? 0.152 : 0.099));
+  const num = min(h * 0.136, w * (narrow ? 0.162 : 0.108));
   text(c, p.n, w - xx, yy, num, '#e1caff', 'Hearth', 'italic 400', 'right', -num * 0.065, w * 0.235);
   mono(c, 'CAMISOLA', w - xx, yy + small * 2.37, small * 0.88, 'right', '#e2d5f8', 0.12, w * 0.21);
-  if (!narrow) {
-    const y0 = h * 0.508;
-    for (let side of [-1, 1]) {
-      let at = side < 0 ? xx : w - xx;
-      for (let i = -6; i <= 6; i++) {
-        let tw = i === 0 ? 0.031 * w : i % 3 === 0 ? 0.013 * w : 0.005 * w;
-        rect(
-          c,
-          at + (side > 0 ? -tw : 0),
-          y0 + i * h * 0.011,
-          tw,
-          i === 0 ? 2 : 1,
-          i === 0 ? '#fff' : '#cabeed99',
-        );
-      }
-    }
-  }
   if (print) {
-    credits(c, w, h, print);
+    credits(c, w, h);
     rect(c, xx, h * 0.902, w - 2 * xx, 1, '#afa4c561');
     text(
       c,
@@ -491,12 +431,19 @@ function cells(w, h) {
   }
   return boxes;
 }
-function squad(c, w, h, idx, t, u, hit, dir, print) {
+function sweep(c, x, y, bw, bh, i, t, u) {
+  if (u <= 0.02) return;
+  const line = y + bh * (0.5 + 0.45 * sin(i * 0.36 - t * 2.7));
+  beam(c, x + bw * 0.58, line, bw * 0.96, bh * 0.13, '#c384ff', u * 0.28);
+  over(c, u * 0.38);
+  rect(c, x, line, bw, 1, '#efdcff');
+}
+function squad(c, w, h, idx, t, u, print) {
   const m = min(w, h),
     phone = w / h < 0.94,
     boxes = cells(w, h);
-  ground(c, w, h, t, u);
-  beam(c, 0.5 * w, 0.48 * h, 0.79 * w, 0.42 * h, '#6520a7', 0.49);
+  ground(c, w, h);
+  beam(c, 0.5 * w, 0.48 * h, 0.79 * w, 0.42 * h, '#673298', 0.38);
   for (let i = 0; i < 7; i++) {
     const p = people[i],
       [x, y, bw, bh] = boxes[i],
@@ -518,7 +465,7 @@ function squad(c, w, h, idx, t, u, hit, dir, print) {
       bh,
       stops(c.createLinearGradient(x, y, x, y + bh), [
         [0, '#1b142c'],
-        [0.46, on ? '#af66ff' : '#7143d9'],
+        [0.46, on ? '#af66ff' : '#655087'],
         [1, '#0e0716'],
       ]),
     );
@@ -526,7 +473,7 @@ function squad(c, w, h, idx, t, u, hit, dir, print) {
     c.drawImage(p.cut, lx, ly, d, d);
     over(c, 0.31, 'screen');
     c.drawImage(p.edge, lx, ly, d, d);
-    over(c, 0.34, 'color');
+    over(c, 0.21, 'color');
     rect(c, x, y, bw, bh, '#a076ee');
     over(c, 1);
     rect(
@@ -543,12 +490,7 @@ function squad(c, w, h, idx, t, u, hit, dir, print) {
         [1, '#080511'],
       ]),
     );
-    const line = y + bh * (0.5 + 0.45 * sin(i * 0.36 - t * 2.7));
-    if (u > 0.02) {
-      beam(c, x + bw * 0.58, line, bw * 0.96, bh * 0.13, '#c384ff', u * 0.49);
-      over(c, u * 0.7);
-      rect(c, x, line, bw, 1, '#efdcff');
-    }
+    sweep(c, x, y, bw, bh, i, t, u);
     over(c, 1);
     const z = min(bw * 0.124, bh * 0.07);
     mono(c, p.n, x + bw * 0.08, y + bh * 0.125, max(9, z * 0.87), 'left', '#dfc8ff');
@@ -584,7 +526,7 @@ function squad(c, w, h, idx, t, u, hit, dir, print) {
     0.916 * w,
   );
   if (print) {
-    credits(c, w, h, true);
+    credits(c, w, h);
     mono(c, 'SHUSH    /    07', w * 0.5, h * 0.942, min(w, h) * 0.021, 'center', '#e1cbff', 0.24);
   }
   finish(c, w, h);
@@ -595,22 +537,19 @@ function scene(c, w, h, id, t, u = 0, hit = 0, dir = 0, print = false) {
   if (id === 7 && !print) {
     if (!teamFrame) {
       teamFrame = surface(w, h, dpr, false);
-      squad(teamFrame.c, w, h, -1, 0, 0, 0, 0, false);
+      squad(teamFrame.c, w, h, -1, 0, 0, false);
     }
     c.drawImage(teamFrame.el, 0, 0, w, h);
     if (u > 0.02)
       cells(w, h).forEach(([x, y, bw, bh], i) => {
-        const line = y + bh * (0.5 + 0.45 * sin(i * 0.36 - t * 2.7));
         c.save();
         c.beginPath();
         c.rect(x, y, bw, bh);
         c.clip();
-        beam(c, x + bw * 0.58, line, bw * 0.96, bh * 0.13, '#c384ff', u * 0.49);
-        over(c, u * 0.7);
-        rect(c, x, line, bw, 1, '#efdcff');
+        sweep(c, x, y, bw, bh, i, t, u);
         c.restore();
       });
-  } else if (id === 7) squad(c, w, h, -1, t, u, hit, dir, print);
+  } else if (id === 7) squad(c, w, h, -1, t, u, print);
   else portrait(c, w, h, id, t, u, hit, dir, print);
   c.restore();
 }
@@ -626,7 +565,7 @@ function composite(c, w, h, id, prev, progress, t, u, hit, dir, print = false, o
   if (old) c.drawImage(old, 0, 0, w, h);
   else scene(c, w, h, prev, t, u * 0.45, hit, dir, print);
   const sw = w / 7,
-    stagger = 0.225;
+    stagger = 0.18;
   const stripes = [];
   c.save();
   c.beginPath();
@@ -641,8 +580,8 @@ function composite(c, w, h, id, prev, progress, t, u, hit, dir, print = false, o
   scene(c, w, h, id, t, u, hit, dir, print);
   c.restore();
   for (const [x, y] of stripes) {
-    rect(c, x, y, sw, 1.8, '#efdfff');
-    beam(c, x + sw * 0.5, y, sw, 0.027 * h, '#b777ff', 0.72);
+    rect(c, x, y, sw, 1.25, '#efdfffd0');
+    beam(c, x + sw * 0.5, y, sw, 0.027 * h, '#b777ff', 0.48);
   }
 }
 const ctx = screenCanvas.getContext('2d', { alpha: false });
@@ -658,8 +597,11 @@ let W = 0,
   changeAt = -1000,
   held = false,
   energy = 0,
+  targetEnergy = 0,
   dir = 0,
   actualDir = 0,
+  phase = 1.14,
+  animating = false,
   hitAt = -10000,
   openedAt = 0,
   frameAt = 0,
@@ -678,7 +620,6 @@ function resize() {
   changeAt = -1000;
   ui();
   draw(performance.now());
-  wake();
 }
 function ui() {
   // Start with the player's own HTML on slow connections. React restores
@@ -698,6 +639,7 @@ function ui() {
       : people[selected].name + ' · ' + people[selected].role + ' · Camisola ' + people[selected].n;
   screenCanvas.setAttribute('aria-label', msg);
   if ($('#live').textContent !== msg) $('#live').textContent = msg;
+  picker.style.setProperty('--index', String(last));
   Array.from(picker.children).forEach((el, i) => el.setAttribute('aria-pressed', String(selected === i)));
   const action =
     selected === 7
@@ -730,31 +672,36 @@ let frameLight = null,
 
 function draw(now) {
   if (!ready) return;
-  const dt = clamp((now - frameAt) / 1000);
+  // Keep the ribbon phase still while idle or hidden. An input after a long
+  // pause must start on the last rendered frame, even on a slow phone.
+  const dt = animating ? min(0.05, max(0, (now - frameAt) / 1000)) : 0;
   frameAt = now;
   const fixed = !held && lights.get(selected);
   const intro = now - openedAt < 1450 && !quiet && !fixed;
   if (!held && !quiet && now >= settleAt && settleAt > 0) {
     if (energy > 0.09) hitAt = now;
-    dir = 0;
+    targetEnergy = dir = 0;
     settleAt = -1;
   }
   if (intro && now - openedAt > 690 && hitAt < openedAt) hitAt = openedAt + 690;
-  if (!held && !quiet && settleAt < 0) energy *= Math.exp(-dt * 8.6);
-  if (held && !quiet) energy += (1 - energy) * (1 - Math.exp(-dt * 9.5));
-  actualDir += (dir - actualDir) * (1 - Math.exp(-dt * 9));
-  const punch = quiet ? 0 : Math.pow(1 - clamp((now - hitAt) / 720), 2);
-  const e = max(energy, intro ? 0.94 * (1 - smooth((now - openedAt - 290) / 550)) : 0);
+  if (fixed) [phase, energy, , actualDir] = fixed;
+  else if (!quiet) {
+    phase += dt;
+    const goal = held ? 1 : targetEnergy;
+    energy += (goal - energy) * (1 - Math.exp(-dt * (goal > energy ? 14 : 8)));
+    actualDir += (dir - actualDir) * (1 - Math.exp(-dt * 9));
+  }
+  const pulse = clamp((now - hitAt) / 680);
+  const punch = quiet ? 0 : 0.66 * smooth(pulse / 0.18) * (1 - smooth((pulse - 0.18) / 0.82));
+  const e = max(energy, intro ? 0.83 * (1 - smooth((now - openedAt - 240) / 650)) : 0);
   const progress = quiet ? 1 : clamp((now - changeAt) / 490);
   framePlayer = selected;
-  frameLight = fixed || [quiet ? 1.14 : now * 0.001, e, punch, actualDir];
+  frameLight = fixed || [phase, e, punch, actualDir];
   composite(ctx, W, H, selected, previous, progress, ...frameLight, false, old);
   if (progress >= 1) old = null;
-  if (
-    !quiet &&
-    (progress < 1 || (!fixed && (intro || e > 0.003 || punch > 0 || held || Math.abs(dir - actualDir) > 0.005)))
-  )
-    wake();
+  const moving = intro || held || settleAt > 0 || e > 0.003 || punch > 0 || Math.abs(dir - actualDir) > 0.005;
+  animating = !quiet && (progress < 1 || (!fixed && moving));
+  if (animating) wake();
 }
 function wake() {
   if (ready && !wakeId && !document.hidden)
@@ -787,7 +734,9 @@ quiet = preferredMotion();
 function onMotion(q) {
   cancelGesture();
   quiet = q;
-  energy = actualDir = dir = 0;
+  energy = targetEnergy = actualDir = dir = 0;
+  if (quiet) phase = 1.14;
+  animating = false;
   settleAt = -1;
   hitAt = -10000;
   openedAt = -2000;
@@ -829,7 +778,7 @@ function select(i) {
   changeAt = performance.now();
   openedAt = -2000;
   hitAt = -10000;
-  energy = quiet ? 0 : 0.74;
+  energy = targetEnergy = quiet ? 0 : 0.74;
   settleAt = changeAt + 280;
   dir = actualDir = 0;
   ui();
@@ -840,8 +789,11 @@ function setLight(params, pos = 0) {
   else lights.delete(selected);
   if (pos) presets.set(selected, pos);
   else presets.delete(selected);
-  energy = params ? params[1] : 0;
-  dir = actualDir = 0;
+  targetEnergy = dir = 0;
+  if (quiet) {
+    energy = actualDir = 0;
+    phase = 1.14;
+  }
   settleAt = -1;
   openedAt = -2000;
   hitAt = -10000;
@@ -862,7 +814,7 @@ function press() {
     return;
   }
   if (lights.has(selected)) setLight(null);
-  energy = max(0.88, energy);
+  targetEnergy = 0.88;
   settleAt = performance.now() + 360;
   wake();
 }
@@ -904,7 +856,6 @@ function startGesture(e) {
   if (selected !== 7 && !quiet) {
     held = true;
     dir = target === hold ? 0 : clamp(e.offsetX / W) * 2 - 1;
-    energy = max(energy, 0.31);
     wake();
   }
 }
@@ -923,7 +874,7 @@ screenCanvas.addEventListener('pointermove', (e) => {
     const v = Math.hypot(e.offsetX - before[0], e.offsetY - before[1]) / max(9, now - before[2]);
     if (v > 0.012) {
       dir = clamp(e.offsetX / W) * 2 - 1;
-      energy = max(energy, clamp(0.05 + 0.56 * v));
+      targetEnergy = clamp(0.05 + 0.5 * v);
       settleAt = now + 122;
       wake();
     }
@@ -1017,6 +968,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     cancelAnimationFrame(wakeId);
     wakeId = 0;
+    animating = false;
     cancelGesture();
   } else wake();
 });
