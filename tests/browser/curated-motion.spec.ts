@@ -41,7 +41,7 @@ test('arquivo interno conserva exportação e ligação direta', async ({ page }
 test('menu móvel conserva o foco ao fechar e abre a história', async ({ page, viewport }) => {
   test.skip(!viewport || viewport.width >= 768);
   await page.goto('/');
-  const button = page.getByRole('button', {name:'Abrir navegação'});
+  const button = page.getByRole('button', {name:'Menu de navegação'});
   await button.click();
   await expect(page.locator('#mobile-navigation a').first()).toBeFocused();
   await page.keyboard.press('Escape');

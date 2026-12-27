@@ -4,7 +4,6 @@ test('site motion and silent player selection work with the system set to reduce
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.clock.setFixedTime(new Date('2026-10-08T12:00:00Z'));
   await page.addInitScript(() => {
-    localStorage.setItem('shush:motion:v1', 'reduce');
     Object.defineProperty(window, 'AudioContext', { value: class {
       constructor() { document.documentElement.dataset.soundAttempt = 'true'; }
     } });
@@ -14,19 +13,14 @@ test('site motion and silent player selection work with the system set to reduce
   await expect(hero).toBeVisible();
   await expect(page.locator('.shush-root')).toHaveAttribute('data-entering', 'false');
   const silk = hero.locator('.scene-silk');
-  await expect(silk).toHaveAttribute('data-active', 'true');
-  if (await silk.getAttribute('data-fallback') === 'true') {
-    await expect(silk).toHaveCSS('animation-name', 'silk-drift');
-    await expect(silk).toHaveCSS('animation-play-state', 'running');
-  } else {
-    await expect.poll(() => silk.evaluate(el => (el as HTMLCanvasElement).width)).not.toBe(300);
-  }
+  await expect(page.locator('html')).toHaveAttribute('data-quiet-motion','');
+  await expect(silk).toHaveCount(0);
 
   await page.goto('/esports/valorant/roster?player=more');
   await expect(page.locator('#selected-player-name')).toHaveText('More');
-  await page.keyboard.press('7');
+  await page.locator('.player-card-select[aria-pressed="true"]').press('7');
   await expect(page.locator('#selected-player-name')).toHaveText('Catty');
-  await expect(page.locator('.roster-portrait img')).toHaveCSS('animation-name', 'archive-portrait-in');
+  await expect.poll(()=>page.locator('.roster-portrait img').evaluate(node=>parseFloat(getComputedStyle(node).animationDuration)*1000)).toBeLessThan(1);
   await page.locator('.roster-shortcuts summary').click();
   await expect(page.locator('.roster-shortcuts p')).toBeVisible();
   await expect(page.locator('.selector-sound, audio, video')).toHaveCount(0);
@@ -38,8 +32,9 @@ test('reading controls remain usable at narrow widths and enlarged text', async 
   await page.goto('/esports/valorant/premier#verified-results');
   await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
   const map = page.getByLabel('Mapa', { exact: true });
-  await map.selectOption({ index: 1 });
-  const chosen = await map.inputValue();
+  const [chosen] = await map.selectOption({ index: 1 });
+  expect(chosen).not.toBe('all');
+  await expect(map).toHaveValue(chosen);
   await page.getByRole('button', { name: 'Vitórias', exact: true }).click();
   await expect(map).toHaveValue(chosen);
   await expect(page.getByRole('searchbox')).toHaveCSS('font-size', '32px');

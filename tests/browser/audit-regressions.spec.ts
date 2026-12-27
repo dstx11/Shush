@@ -17,7 +17,7 @@ test('Back restores the reading position instead of returning to the hero', asyn
   // The prerender is replaced at boot; exercise history after the app is ready.
   await expect(page.locator('#shush-boot-stage')).toHaveCount(0);
   await expect(page.locator('.shush-root')).toHaveAttribute('data-entering', 'false');
-  await page.getByRole('button', {name:'Saltar apresentação'}).click();
+  await expect(page.locator('.signature-intro')).toHaveCount(0);
   // Measure history restoration after web fonts have settled the page geometry.
   await page.evaluate(() => document.fonts.ready);
   const link = page.locator('.lux-closing a[href="/company"]');
@@ -68,7 +68,7 @@ test('a delayed navigation frame preserves an active opponent search', async ({ 
 test('resizing an open mobile menu releases the page and moves focus to the desktop navigation', async ({page}) => {
   await page.setViewportSize({width: 390, height: 844});
   await page.goto('/content');
-  await page.getByRole('button', {name: 'Abrir navegação'}).click();
+  await page.getByRole('button', {name: 'Menu de navegação'}).click();
   await expect(page.locator('main')).toHaveJSProperty('inert', true);
   await page.setViewportSize({width: 1280, height: 800});
   await expect(page.locator('main')).toHaveJSProperty('inert', false);

@@ -7,7 +7,7 @@ import {routeMetadata} from '../../src/data/meta';
 for(const [name,path] of Object.entries({home:'/',roster:'/esports/valorant/roster?player=more',premier:'/esports/valorant/premier',creators:'/content',about:'/company'})){
  test(`review route: ${name}`,async({page},info)=>{
   test.setTimeout(60000);
-  await page.addInitScript(()=>{localStorage.setItem('shush:motion:v1','reduce');localStorage.setItem('shush:season:v1','base');localStorage.setItem('shush:home:rotation:v1','3');});
+  await page.addInitScript(()=>{localStorage.setItem('shush:quiet-motion','1');localStorage.setItem('shush:season:v1','base');localStorage.setItem('shush:home:rotation:v1','3');});
   for(const version of process.env.SHUSH_CAPTURE_BEFORE==='1'?['before','after']:['after']){
    await page.goto(version==='before'?`https://shush.pt${path}`:path);
    await expect(page.locator('.shush-root')).toHaveAttribute('data-entering','false');
@@ -28,7 +28,7 @@ test('player identity cards export the exact preview and recover focus',async({p
  test.skip(!representative(info.project.name),'Representative image export engines');
  await page.goto('/esports/valorant/roster?player=more');
   await page.getByRole('button',{name:'Abrir dossier de More',exact:true}).click();
-  const trigger=page.getByRole('button',{name:'Criar cartão do jogador',exact:true});
+  const trigger=page.getByRole('dialog',{name:'More',exact:true}).getByRole('button',{name:'Criar cartão do jogador',exact:true});
   await trigger.click();
   const dialog=page.getByRole('dialog',{name:'Cartão do jogador',exact:true});
   await expect(dialog).toBeVisible();
@@ -60,7 +60,7 @@ test('card resource failure can retry and an export error never loses the studio
  await page.route('**/assets/avatars/more-jersey.webp',route=>failed?route.abort():route.continue());
  await page.goto('/esports/valorant/roster?player=more');
  await page.getByRole('button',{name:'Abrir dossier de More',exact:true}).click();
- await page.getByRole('button',{name:'Criar cartão do jogador',exact:true}).click();
+ await page.getByRole('dialog',{name:'More',exact:true}).getByRole('button',{name:'Criar cartão do jogador',exact:true}).click();
  const dialog=page.getByRole('dialog',{name:'Cartão do jogador',exact:true});
  await expect(dialog.getByRole('alert')).toContainText('Não foi possível preparar');
  await expect(dialog.getByRole('button',{name:'Descarregar PNG ↓'})).toBeDisabled();
@@ -78,6 +78,7 @@ test('fast player selection has one current portrait and a stable stage',async({
  await expect(page.locator('.shush-root')).toHaveAttribute('data-entering','false');
  const stage=page.locator('.character-spotlight');
  const width=(await stage.boundingBox())!.width;
+ await page.locator('.player-card-select').first().focus();
  for(const key of ['7','2','6','3','1'])await page.keyboard.press(key);
  await expect(page.locator('#selected-player-name')).toHaveText('DSTX');
  await expect(page.locator('.player-card-select[aria-pressed="true"]')).toHaveCount(1);

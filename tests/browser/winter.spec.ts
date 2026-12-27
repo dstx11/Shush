@@ -13,10 +13,11 @@ test('Winter scene is available without compromising the team content', async ({
   await expect(page.locator('.winter-palette')).toHaveCount(0);
   const variant = await page.locator('.winter-tree-stage').getAttribute('data-tree-variant');
   expect(['christmas', 'ice', 'shush']).toContain(variant);
-  const lightControl = page.getByRole('button', { name: /Luzes on/ });
+  const lightControl = page.getByRole('button', { name: 'Luzes' });
+  await expect(lightControl).toHaveAttribute('aria-pressed','true');
   await lightControl.click();
-  await expect(page.getByRole('button', { name: /Luzes off/ })).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: /Luzes off/ }).click();
+  await expect(page.getByRole('button', { name: 'Luzes' })).toHaveAttribute('aria-pressed', 'false');
+  await page.getByRole('button', { name: 'Luzes' }).click();
   const frozen = page.getByRole('button', { name: /Pausar/ });
   await frozen.click();
   await expect(page.getByRole('button', { name: /Reproduzir/ })).toHaveAttribute('aria-pressed', 'true');
@@ -31,7 +32,7 @@ test('Winter scene is available without compromising the team content', async ({
 test('Winter scene remains accessible with reduced motion and keyboard controls', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await page.getByRole('button', {name:'Saltar apresentação'}).press('Enter');
+  await expect(page.locator('.signature-intro')).toHaveCount(0);
   const tree = page.locator('.winter-tree-stage canvas');
   await expect(tree).toHaveAttribute('role', 'img');
   await expect(tree).toHaveAttribute('aria-label', /Árvore de Natal/);
@@ -39,8 +40,15 @@ test('Winter scene remains accessible with reduced motion and keyboard controls'
   await expect(tree).toBeFocused();
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: /Luzes on/ })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Luzes' })).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('button', { name: /Luzes off/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Luzes' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByRole('button',{name:'Reproduzir'})).toBeDisabled();
+  const scene=()=>tree.evaluate(el=>(el as HTMLCanvasElement).toDataURL());
+  const before=await scene();
+  await page.getByRole('button',{name:'Rodar à esquerda'}).click();
+  expect(await scene()).not.toBe(before);
+  await page.getByRole('button',{name:'Rodar à direita'}).click();
+  expect(await scene()).toBe(before);
   await expect(page.locator('.winter-tree-stage')).toBeVisible();
 });

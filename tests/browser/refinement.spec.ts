@@ -183,7 +183,7 @@ for (const path of ['/', '/esports/valorant/premier', '/esports/valorant/roster'
       const utilities=page.locator('.lux-utilities');
       if(await utilities.isVisible())expect((await utilities.boundingBox())!.x).toBeGreaterThanOrEqual(menu!.x+menu!.width);
     }else{
-      const toggle=page.getByRole('button',{name:'Abrir navegação',exact:true});
+      const toggle=page.getByRole('button',{name:'Menu de navegação',exact:true});
       await expect(page.locator('.lux-utilities')).toBeHidden();
       await expect(toggle).toBeVisible();
       const brand=await page.locator('header .lux-brand').boundingBox(),button=await toggle.boundingBox();

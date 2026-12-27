@@ -10,7 +10,7 @@ test('Seven real players keep their portraits unobstructed during keyboard navig
  await expect(scene.locator('.roster-portrait')).toHaveCSS('filter', /drop-shadow/);
  await expect(page.getByRole('button',{name:/som de seleção/i})).toHaveCount(0);
  await expect(page.locator('audio,video:not([muted])')).toHaveCount(0);
- await page.keyboard.press('7');
+ await page.locator('.player-card-select[aria-pressed="true"]').press('7');
  await expect(page.locator('#selected-player-name')).toHaveText('Catty');
  const caption = await page.locator('.character-identity').boundingBox();
  const photo = await scene.boundingBox();
@@ -87,7 +87,7 @@ test('single selection scene and dossier preserve selection and focus',async ({p
  await page.goto('/esports/valorant/roster?player=invalid');
  await page.locator('.player-card-select').first().click();
  await expect(page).toHaveURL(/player=dstx/);
- await page.keyboard.press('7');
+ await page.locator('.player-card-select[aria-pressed="true"]').press('7');
  await expect(page.locator('.player-card-select[aria-pressed="true"]')).toContainText('Catty');
  await page.getByRole('button',{name:'Abrir dossier de Catty',exact:true}).click();
  const dossier=page.getByRole('dialog',{name:'Catty',exact:true});
@@ -98,4 +98,35 @@ test('single selection scene and dossier preserve selection and focus',async ({p
  await expect(page.getByRole('dialog')).toHaveCount(0);
  await expect(page.getByRole('button',{name:'Abrir dossier de DSTX',exact:true})).toBeFocused();
  await expect(page.locator('#selected-player-name')).toHaveText('DSTX');
+});
+
+test('Roster shortcuts belong to the selector and both arrows stay together', async ({page}) => {
+  await page.goto('/esports/valorant/roster?player=more');
+  await page.locator('.shush-motion-toggle').press('7');
+  await expect(page.locator('#selected-player-name')).toHaveText('More');
+  await expect(page).toHaveURL(/player=more$/);
+  await page.locator('.player-card-select[aria-pressed="true"]').press('7');
+  await expect(page.locator('#selected-player-name')).toHaveText('Catty');
+  await expect(page.locator('.player-card-select[aria-pressed="true"]')).toBeFocused();
+  const buttons = page.locator('.character-controls .roster-pair button');
+  await expect(buttons).toHaveCount(2);
+  const rows = await buttons.evaluateAll(nodes => nodes.map(n => Math.round(n.getBoundingClientRect().top)));
+  expect(rows[0]).toBe(rows[1]);
+});
+
+test('profile shows essential information and opens the card directly', async ({page},info) => {
+  test.skip(!['mobile-390','desktop-1366'].includes(info.project.name), 'Reference layouts');
+  await page.goto('/esports/valorant/roster?player=more');
+  await expect(page.locator('.competitive-identity')).toContainText('moreNO#less');
+  await expect(page.locator('.competitive-identity')).toBeInViewport({ratio:1});
+  if (info.project.name === 'desktop-1366') {
+    await expect(page.locator('.character-strip')).toBeInViewport({ratio:1});
+  }
+  const action = page.locator('.character-copy').getByRole('button', {name:'Criar cartão do jogador'});
+  await action.click();
+  const editor = page.getByRole('dialog', {name:'Cartão do jogador'});
+  await expect(editor).toBeVisible();
+  await expect(editor.getByRole('button', {name:/Descarregar PNG/})).toBeEnabled();
+  await page.keyboard.press('Escape');
+  await expect(action).toBeFocused();
 });

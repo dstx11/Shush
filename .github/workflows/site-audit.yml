@@ -40,7 +40,7 @@ jobs:
           if [[ "${{ matrix.version }}" == baseline ]]; then
             git checkout --detach "${{ needs.revisions.outputs.baseline }}"
           fi
-          git rev-parse HEAD | tee -a "$GITHUB_STEP_SUMMARY"
+          git rev-parse HEAD | tee "$RUNNER_TEMP/audit-sha.txt" >> "$GITHUB_STEP_SUMMARY"
           mkdir -p tests/audit
           cp "$RUNNER_TEMP/responsive.mjs" tests/audit/responsive.mjs
       - uses: pnpm/action-setup@v6
@@ -65,6 +65,7 @@ jobs:
         run: |
           status=0
           node tests/audit/responsive.mjs || status=$?
+          cp "$RUNNER_TEMP/audit-sha.txt" test-results/site-audit/revision.txt
           if [[ "${{ matrix.version }}" == baseline ]]; then
             # The deployed version is the comparator. Keep its known findings in the report.
             jq -e 'length == 65 and all(.[]; has("viewportWidth"))' test-results/site-audit/responsive.json > /dev/null
@@ -85,16 +86,18 @@ jobs:
           for path in / /esports/valorant/premier /esports/valorant/roster /content /company; do
             slug="${path##*/}"
             prefix="test-results/site-audit/lighthouse-${slug:-home}"
-            for sample in 1 2 3; do
+            for sample in 1 2 3 4 5; do
               pnpm dlx lighthouse@12.8.2 "http://127.0.0.1:4173$path" --quiet --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices --output=json --output-path="$prefix-$sample.json"
             done
-            jq -s 'def median: sort | .[1];
-              {url: .[0].finalDisplayedUrl, runs: length,
+            jq -s 'def median: sort | .[2];
+              {url: .[0].finalDisplayedUrl, runs: length, date: .[0].fetchTime, device: .[0].configSettings.formFactor,
+              resetStorage: (.[0].configSettings.disableStorageReset | not),
+              performanceRange: (map(.categories.performance.score) | [min,max]),
               performance: (map(.categories.performance.score) | median),
               accessibility: (map(.categories.accessibility.score) | median),
               bestPractices: (map(.categories["best-practices"].score) | median),
               LCP: (map(.audits["largest-contentful-paint"].numericValue) | median),
-              CLS: (map(.audits["cumulative-layout-shift"].numericValue) | median)}' "$prefix"-[123].json | tee "$prefix-median.json"
+              CLS: (map(.audits["cumulative-layout-shift"].numericValue) | median)}' "$prefix"-[12345].json | tee "$prefix-median.json"
           done
       - uses: actions/upload-artifact@v7
         if: always()

@@ -107,7 +107,7 @@ test('Poster loading cannot hang indefinitely when image decoding stalls', async
 
 test('V5 intro: bounded initial experience, reduced motion and no SPA replay', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/');
+  await page.goto('/?intro=1');
   await expect(page.locator('.signature-intro')).toBeVisible();
   await expect(page.locator('.signature-intro')).toHaveCount(0, { timeout: 7000 });
   await page.locator('.lux-closing a[href="/company"]').click(); await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -123,9 +123,9 @@ test('V5 intro: bounded initial experience, reduced motion and no SPA replay', a
 test('a keyboard visitor can open the roster on first and repeat visits', async ({ page }) => {
   for (let visit = 0; visit < 2; visit++) {
     await page.goto('/');
-    const link = page.getByRole('link', {name: 'Conhecer o roster'});
+    const link = page.locator('.team-link');
     await expect(page.locator('#shush-boot-stage')).toHaveCount(0);
-    if (visit === 0) await page.getByRole('button', {name:'Saltar apresentação'}).press('Enter');
+    await expect(page.locator('.signature-intro')).toHaveCount(0);
     await link.focus();
     await expect(link).toBeFocused();
     await link.press('Enter');

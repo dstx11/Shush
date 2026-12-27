@@ -4,7 +4,7 @@ import { writeFile } from 'node:fs/promises';
 // Observation, not a synthetic Core Web Vitals certification or a speed gate.
 test('record initial and repeat loading measurements', async ({ page }, info) => {
   test.skip(!['mobile-390', 'desktop-1366'].includes(info.project.name), 'Representative Chromium viewports');
-  test.setTimeout(60_000);
+  test.setTimeout(100_000);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.addInitScript(() => {
     const data = { lcpCandidate: 0, shifts: [] as [number, number][], longTasks: [] as number[] };
@@ -21,18 +21,24 @@ test('record initial and repeat loading measurements', async ({ page }, info) =>
     observe('longtask', entry => data.longTasks.push(entry.duration));
   });
   const samples = [];
-  for (let run = 0; run < 3; run++) {
+  for (let run = 0; run < 5; run++) {
     await page.goto('/');
     await expect(page.locator('.shush-root')).toHaveAttribute('data-entering', 'false');
-    if (run === 0) await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
-    // Each pair starts with an unseen intro and then repeats in the same context.
     await page.evaluate(() => {
-      for (const storage of [localStorage, sessionStorage]) {
-        for (const key of Object.keys(storage)) if (key.startsWith('shush:intro:')) storage.removeItem(key);
-      }
+      localStorage.removeItem('shush:home:rotation:v1');
     });
     for (const visit of ['initial', 'repeat']) {
-      await page.reload();
+      await page.reload({waitUntil:'domcontentloaded'});
+      await expect(page.locator('#shush-boot-stage')).toHaveCount(0);
+      const introduction = page.locator('dialog.signature-intro[open]');
+      await page.waitForFunction(() => {
+        const link = document.querySelector('.campaign-title .site-button, .solstice-story .team-link');
+        if (!link) return false;
+        const {x,y,width,height} = link.getBoundingClientRect();
+        return link.contains(document.elementFromPoint(x + width/2, y + height/2));
+      });
+      const actionableMs = await page.evaluate(() => performance.now());
+      await expect(introduction).toHaveCount(0, {timeout: 8000});
       await expect(page.locator('.shush-root')).toHaveAttribute('data-entering', 'false');
       await page.evaluate(async () => {
         await document.fonts.ready;
@@ -56,11 +62,11 @@ test('record initial and repeat loading measurements', async ({ page }, info) =>
         };
       });
       expect(metrics.lcpCandidateMs).toBeGreaterThan(0);
-      samples.push({ run: run + 1, visit, ...metrics });
+      samples.push({ run: run + 1, visit, actionableMs, ...metrics });
     }
   }
   const report = { viewport: page.viewportSize(), browser: 'Chromium', samples,
-    limitations: 'Local CI preview, no CPU/network throttling; navigation uses an existing browser context and cache. Initial means unseen intro, not a cold browser cache. LCP candidate and CLS cover only startup until resources settle. No field INP, full-session CLS, mobile-device or production-network claim.' };
+    limitations: 'Local CI preview, no CPU/network throttling; navigation uses an existing browser context and cache. Initial means reset player rotation, not a cold browser cache. LCP candidate and CLS cover only startup until the action is available and resources settle. No field INP, full-session CLS, mobile-device or production-network claim.' };
   const json = JSON.stringify(report, null, 2);
   await writeFile(info.outputPath('loading-metrics.json'), json);
   await info.attach('loading-metrics', { body: json, contentType: 'application/json' });
