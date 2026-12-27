@@ -1,9 +1,12 @@
+import { useLocation } from 'react-router-dom';
+import { teamContact } from '../../data/editorial';
 import { ArrowIcon } from '../ui/ArrowIcon';
 import { players } from '../../data/players';
 import { AppLink } from '../ui/AppLink';
 import { Button } from '../ui/Button';
 
 export function AboutSection() {
+  const { hash } = useLocation();
   return <section id="about" className="about-page" aria-labelledby="about-title"><div className="shell">
     <div className="story-cover">
       <div className="story-seal"><strong className="masked-word">SHUSH</strong><span>Desde 2022</span></div>
@@ -18,6 +21,12 @@ export function AboutSection() {
     <section className="story-chapters" aria-label="Capítulos da SHUSH"><article><span>O COMEÇO</span><h2>Mais uma?</h2><p>Primeiro vieram o Discord, as partidas e aquele último jogo que nunca é o último.</p></article><article><span>A IDENTIDADE</span><h2>O nome ganhou forma.</h2><p>Uma camisola, sete números e a mesma assinatura. A identidade acompanha-nos para lá do jogo.</p></article><article><span>AGORA</span><h2>Ainda cá estamos.</h2><p>Jogamos VALORANT. O More faz diretos na Twitch e o Th0maz publica vídeos no YouTube.</p></article></section>
     <div className="story-paths"><AppLink href="/content"><span>OS CREATORS</span><strong>A conversa continua.</strong><ArrowIcon /></AppLink></div>
     <section id="partners" className="story-partner" aria-labelledby="partner-title"><span className="section-kicker">03 / QUEM AJUDA</span><div><img src="/assets/brand/backora-logo.png" width="320" height="293" alt="" loading="lazy" decoding="async" /><div><h2 id="partner-title">Backora.</h2><p>Estrutura web e suporte técnico da SHUSH.</p></div><Button href="https://backora.org/" target="_blank" rel="noopener noreferrer" variant="secondary">Conhecer Backora</Button></div></section>
+    <section id="contact" className="story-download team-contact" data-unlisted={!teamContact && hash !== '#contact'} tabIndex={-1}>
+      <div><span className="section-kicker">CONTACTO</span><h2>Falar com a SHUSH.</h2>
+        <p>{teamContact ? 'Para convites e propostas à equipa.' : 'A equipa ainda não publicou um contacto para convites e propostas.'}</p>
+      </div>
+      {teamContact && <Button href={teamContact}>Contactar a equipa</Button>}
+    </section>
     <section className="story-download" aria-labelledby="brand-title"><div><span className="section-kicker">A ASSINATURA</span><h2 id="brand-title">Logótipo SHUSH.</h2><p>Para identificar a SHUSH nos teus conteúdos.</p></div><Button href="/assets/brand/shush-logo.webp" download="shush-logo.webp" variant="secondary">Descarregar logótipo (WebP)</Button></section>
   </div></section>;
 }

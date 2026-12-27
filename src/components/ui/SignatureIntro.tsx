@@ -1,9 +1,6 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { lockPageScroll } from '../../hooks/useModalDialog';
 import '../../styles/signature-intro.css';
-
-
-
 // Centre lines for the pen, in writing order. Separate flourishes lift the nib.
 const strokes = [
   { d: 'M73 40 C90 18 68 17 47 28 C24 40 17 53 40 59 L56 63 C80 69 75 82 57 90 C36 100 13 96 17 83 C20 74 31 69 39 69 C31 75 26 83 30 88 C37 97 64 92 82 84', ms: 590 },

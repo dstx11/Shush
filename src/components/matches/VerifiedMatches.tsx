@@ -110,8 +110,8 @@ function CopyLink({href, search}:{href:string; search?:boolean}) {
     const success=await copyText(link);
     if(mounted.current)setState(success?'copied':'manual');
   };
-  return <div style={{minWidth:0,maxWidth:'100%'}}>
-    <button type="button" className="utility-button" aria-label={search ? 'Copiar pesquisa' : 'Copiar ligação desta partida'} aria-busy={state==='pending'} disabled={state==='pending'} onClick={copy}>{state==='copied'?'Copiado':state==='pending'?'A copiar…':search?'Copiar pesquisa':'Copiar ligação'} <CopyIcon done={state==='copied'}/></button>
+  return <div style={{minWidth:'min(100%, 11rem)',maxWidth:'100%'}}>
+    <button type="button" className="utility-button" style={{minWidth:'min(100%, 11rem)'}} aria-label={search ? 'Copiar pesquisa' : 'Copiar ligação desta partida'} aria-busy={state==='pending'} disabled={state==='pending'} onClick={copy}>{state==='copied'?'Copiado':state==='pending'?'A copiar…':search?'Copiar pesquisa':'Copiar ligação'} <CopyIcon done={state==='copied'}/></button>
     <p className="action-feedback" role="status">{state==='copied'?search?'Ligação da pesquisa copiada.':'Ligação da partida copiada.':state==='manual'?'Seleciona a ligação abaixo para copiar.':''}</p>
     {state==='manual'&&<label className="manual-copy">{search ? 'Ligação da pesquisa' : 'Ligação da partida'}<input readOnly value={link} onFocus={event=>event.target.select()}/></label>}
   </div>;

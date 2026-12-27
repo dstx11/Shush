@@ -30,3 +30,13 @@
  .map-performance-row { grid-template-columns: 4rem 1fr 2.5rem; gap: .4rem; font-size: .7rem; }
  .map-performance-row meter { display: none; }
 }
+
+/* Keep scores and map summaries legible with browser text enlargement. */
+#verified-results { container-type:inline-size }
+@container (max-width: 17rem) {
+  #verified-results .verified-match { padding-inline:.35rem }
+  #verified-results .verified-match-score, #verified-results .map-performance-row { grid-template-columns:minmax(0,1fr); gap:.45rem }
+  #verified-results .verified-match-score > *, #verified-results .map-performance-row > * { grid-area:auto; text-align:left }
+  #verified-results .verified-match-score > span { font-size:1.75rem }
+  #verified-results .verified-match-score > strong { font-size:1rem }
+}

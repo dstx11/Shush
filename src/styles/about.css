@@ -28,3 +28,5 @@
 }
 @keyframes word-silk { to { background-position: center, 65% 58%; } }
 @media (forced-colors: active) { .masked-word { color: CanvasText; } }
+
+.team-contact[data-unlisted=true]:not(:target){display:none}

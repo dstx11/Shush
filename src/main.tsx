@@ -22,11 +22,13 @@ if (profile) {
 }
 const initialPath = window.location.pathname;
 preloadRoute(initialPath).then((initialModule) => {
+  // The keyboard visitor may already be navigating the static page.
+  const teamFocused = document.activeElement?.matches('.team-link');
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
       <ErrorBoundary>
         <BrowserRouter>
-          <App initialPage={initialModule?.default} initialPath={initialPath} />
+          <App initialPage={initialModule?.default} initialPath={initialPath} teamFocused={teamFocused} />
         </BrowserRouter>
       </ErrorBoundary>
     </React.StrictMode>,

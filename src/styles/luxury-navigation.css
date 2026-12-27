@@ -40,3 +40,9 @@
 @keyframes brand-light {
   35% { filter: drop-shadow(0 0 5px #ca96ed80); }
 }
+@container navigation (max-width:17rem){
+ .lux-brand span,.lux-menu-link>.mono{display:none}
+ .lux-menu-toggle{gap:.5rem}
+ .lux-menu-panel{padding-inline:1rem}
+ .lux-menu-link{grid-template-columns:minmax(0,1fr) auto;gap:.5rem}
+}

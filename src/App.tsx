@@ -25,19 +25,24 @@ const ContentPage = lazy(() => loadRouteWithRecovery(loadContentPage));
 const AboutPage = lazy(() => loadRouteWithRecovery(loadAboutPage));
 const NotFoundPage = lazy(() => loadRouteWithRecovery(loadNotFoundPage));
 
-type AppProps = { initialPage?: ComponentType; initialPath?: string };
+type AppProps = { initialPage?: ComponentType; initialPath?: string; teamFocused?: boolean };
 
 export default function App(props: AppProps) {
   return <SeasonProvider><SeasonApp {...props}/></SeasonProvider>;
 }
-function SeasonApp({ initialPage, initialPath }: AppProps) {
+function SeasonApp({ initialPage, initialPath, teamFocused }: AppProps) {
   const { id: seasonId } = useSeason();
   const quiet = useQuietMotion();
   useLayoutEffect(() => {
     document.documentElement.toggleAttribute('data-quiet-motion', quiet);
     return () => { document.documentElement.removeAttribute('data-quiet-motion'); };
   }, [quiet]);
-  useLayoutEffect(() => { document.getElementById('shush-boot-stage')?.remove(); }, []);
+  useLayoutEffect(() => {
+    document.getElementById('shush-boot-stage')?.remove();
+    if (teamFocused && document.activeElement === document.body) {
+      document.querySelector<HTMLElement>('.team-link')?.focus({ preventScroll: true });
+    }
+  }, [teamFocused]);
   // The startup route has already been imported. Render it directly so the
   // first client commit does not briefly replace prerendered content with Suspense.
   const page = (path: string, fallback: ComponentType) => {
@@ -71,7 +76,7 @@ function SeasonApp({ initialPage, initialPath }: AppProps) {
                 <Route path="/content/more" element={<Navigate to="/content#creator-more" replace />} />
                 <Route path="/content/th0maz7" element={<Navigate to="/content#creator-th0maz7" replace />} />
                 <Route path="/company/partners" element={<Navigate to="/company#partners" replace />} />
-                <Route path="/company/contact" element={<Navigate to="/company" replace />} />
+                <Route path="/company/contact" element={<Navigate to="/company#contact" replace />} />
 
                 <Route path="*" element={<NotFoundPage />} />
             </Routes>

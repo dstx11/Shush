@@ -1,3 +1,6 @@
+import { archiveSummary } from '../../lib/match-explorer';
+import { verifiedMatchHref } from '../../data/verified-matches';
+import { formatDate } from '../../lib/premier';
 import { SignatureInk } from '../ui/SignatureIntro';
 import { SceneLight } from '../motion/SceneLight';
 import { useState, type CSSProperties } from 'react';
@@ -12,6 +15,7 @@ import '../../styles/luxury-home.css';
 /** The first frame is complete without an entrance animation or a canvas. */
 export function CoreHero() {
   const { id, theme } = useSeason();
+  const match = archiveSummary.matches[0];
   const featured = getHomePlayers();
   const [active, setActive] = useState(1);
   const cover = featured[active];
@@ -33,7 +37,6 @@ export function CoreHero() {
           </div>
         </div>
         <div className="campaign-byline">
-          <a className="replay-signature" href="/?intro=1"><SignatureInk id="cover-ink" />Rever apresentação</a>
           <AppLink href={`/esports/valorant/roster?player=${cover.id}`} className="campaign-credit" aria-label={`Abrir perfil de ${cover.displayName}`}>
           <span>CAMISOLA {cover.number}</span><strong>{cover.displayName} <ArrowIcon /></strong>
           <small>{cover.roles.join(' / ')}</small>
@@ -51,6 +54,13 @@ export function CoreHero() {
           <span><small>#{player.number}</small><strong>{player.displayName}</strong></span><ArrowIcon />
         </AppLink>)}
       </nav>
+    </div>
+    <div className="campaign-archive shell">
+      {match && <AppLink href={verifiedMatchHref(match)}>
+        <span>Último registo · <time dateTime={match.date}>{formatDate(match.date)}</time></span>
+        SHUSH {match.shushScore} – {match.opponentScore} {match.opponent}
+      </AppLink>}
+      <a className="replay-signature" href="/?intro=1"><SignatureInk id="cover-ink" />Rever apresentação</a>
     </div>
   </section>;
 }

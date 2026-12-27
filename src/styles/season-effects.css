@@ -138,3 +138,12 @@ html .season-feature-environment i{animation:season-particle-wander 9s ease-in-o
 @media(max-width:767px){.season-duo-link{grid-template-columns:minmax(0,1fr) 50px minmax(0,1fr);padding:.7rem .5rem}.season-duo-link>span{font-size:.6rem}.season-feature-mark{font-size:.48rem}.season-hidden-progress{font-size:.58rem}}
 
 .season-counter button{position:relative;z-index:1;justify-self:start;min-height:44px}
+
+[data-season=newyear] .season-feature{padding-block:1.5rem;gap:1.25rem}
+[data-season=newyear] .season-feature-heading h2{margin-block:.5rem;font-size:clamp(1.45rem,3vw,2.4rem);max-width:23ch}
+[data-season=newyear] .season-feature-heading .editorial-link{margin-top:.75rem}
+.season-feature-newyear{min-height:0;padding:1rem}
+.season-feature-newyear .season-counter{min-height:0;grid-template-columns:1fr auto;align-items:center;gap:.65rem}
+.season-feature-newyear .season-counter-round{font-size:3.5rem;grid-row:1/3;grid-column:2;padding-right:.5rem}
+.season-feature-newyear .season-counter-readout{grid-column:1/-1;padding-top:.75rem}
+.season-feature-newyear .season-feature-mark{display:none}

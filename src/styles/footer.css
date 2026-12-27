@@ -15,3 +15,10 @@
  .footer-colophon label{order:1}
 }
 .footer-site-links a[aria-current=page]{text-decoration:underline;text-underline-offset:.25em}
+.shush-footer{container:footer/inline-size}
+.footer-signature .brand-mark{flex:none}
+@container footer (max-width:18rem){
+ .footer-signature{align-items:start;flex-direction:column}
+ .footer-signature em{text-align:left}
+ .footer-navigation,.footer-site-links{grid-template-columns:1fr}
+}

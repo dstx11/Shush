@@ -88,7 +88,7 @@ export function Header() {
         onBlur={(event) => {
           if (isOpen && !event.currentTarget.contains(event.relatedTarget)) setIsOpen(false);
         }}>
-        <AppLink href="/" className="lux-brand">
+        <AppLink href="/" className="lux-brand" aria-label="SHUSH">
           <img src="/assets/brand/shush-logo-small.webp" alt="" width="1167" height="647" className="h-8 w-auto" />
           <span>SHUSH</span>
         </AppLink>
