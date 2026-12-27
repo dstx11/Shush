@@ -12,9 +12,15 @@ test('Seven real players keep their portraits unobstructed during keyboard navig
  await expect(page.locator('audio,video:not([muted])')).toHaveCount(0);
  await page.locator('.player-card-select[aria-pressed="true"]').press('7');
  await expect(page.locator('#selected-player-name')).toHaveText('Catty');
- const caption = await page.locator('.character-identity').boundingBox();
- const photo = await scene.boundingBox();
- expect(caption!.y).toBeGreaterThanOrEqual(photo!.y + photo!.height - 1);
+ // Keyboard focus scrolls the viewport on mobile WebKit. Compare both
+ // rectangles in the same frame so a scroll between reads cannot mimic overlap.
+ const clearance = await page.locator('#selected-player').evaluate(async panel => {
+   await document.fonts.ready;
+   const caption = panel.querySelector('.character-identity')!.getBoundingClientRect();
+   const photo = panel.querySelector('.character-media')!.getBoundingClientRect();
+   return caption.top - photo.bottom;
+ });
+ expect(clearance).toBeGreaterThanOrEqual(-1);
  await expect(page).toHaveURL(/player=catty/);
  await page.getByRole('button',{name:'Jogador seguinte'}).click();
  await expect(page.locator('#selected-player-name')).toHaveText('DSTX');

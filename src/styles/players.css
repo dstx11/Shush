@@ -32,3 +32,16 @@ html .roster-portrait>img{animation:archive-portrait-in .24s ease-out}html .port
   .character-controls .selector-replay{justify-self:end}
   .roster-shortcuts{justify-self:start}
 }
+
+.character-select{container:reflow/inline-size}
+@container reflow (max-width:16rem){
+ .player-utilities>.action-row,.character-strip.is-expanded,.character-controls{grid-template-columns:minmax(0,1fr)}
+ .character-controls .roster-pair{grid-area:auto}
+ .character-identity{padding-inline:0}
+ .character-identity h2{font-size:1.8rem}
+ .character-number{display:none}
+ .character-identity .sr-only{position:static;clip-path:none;clip:auto;width:auto;height:auto}
+ .player-selector-heading{flex-wrap:wrap}
+ .character-strip .player-select-card{flex-basis:6rem}
+ .character-copy .tracker-button{padding-inline:.35rem;font-size:.875rem}
+}

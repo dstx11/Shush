@@ -160,7 +160,7 @@ test('postcards preserve complete Unicode characters and report export failures 
 
 for (const path of ['/', '/esports/valorant/premier', '/esports/valorant/roster', '/content', '/company']) {
   test('200% text remains readable and controls fit: ' + path, async ({ page }, info) => {
-    test.skip(!['desktop-1366', 'mobile-390'].includes(info.project.name), 'Representative text-resize widths');
+    test.skip(!['desktop-1366', 'mobile-390', 'mobile-320'].includes(info.project.name), 'Representative text-resize widths');
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.evaluate(() => document.fonts.ready);

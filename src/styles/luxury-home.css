@@ -129,3 +129,20 @@
 .campaign-archive .signature-hand{filter:none;stroke-width:2}
 @media(min-width:768px){.replay-signature{flex-direction:row;align-items:center;gap:1.5rem}}
 .campaign-title>.section-kicker{display:inline-block;background:#100b16cc;box-shadow:0 0 10px 5px #100b16cc}
+
+/* Reduce column count when text enlargement leaves less than 16rem. */
+.lux-hero{container:reflow/inline-size}
+.sheet-filter{grid-template-columns:minmax(0,1fr)}
+.sheet-filter select{min-width:0}
+@container reflow (max-width:16rem){
+ .campaign-caption{display:grid;grid-template-columns:minmax(0,1fr);padding-top:260px}
+ .campaign-title,.campaign-byline{max-width:none}
+ .campaign-title h1{font-size:1.75rem}
+ .campaign-sitter{inset:30px 0 auto;height:245px}
+ .campaign-sitter>img{height:100%}
+ .campaign-credit{max-width:none;text-align:left;justify-items:start}
+ .campaign-byline{justify-items:start}
+ .campaign-frames,.campaign-archive{display:grid;grid-template-columns:minmax(0,1fr)}
+ .campaign-frame{border-left:0}
+ .replay-signature{align-items:start}
+}
