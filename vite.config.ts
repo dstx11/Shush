@@ -82,6 +82,9 @@ function staticRouteMetadata(): Plugin {
 }
 
 export default defineConfig({
-  build: { emptyOutDir: true, manifest: true, sourcemap: false },
+  build: {
+    rolldownOptions: { input: ['index.html', 'silencio/index.html'] },
+    emptyOutDir: true, manifest: true, sourcemap: false,
+  },
   plugins: [react(), tailwindcss(), staticRouteMetadata()],
 });

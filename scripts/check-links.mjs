@@ -4,7 +4,7 @@ import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const canonicalRoutes = new Set(Object.keys(routes));
+const canonicalRoutes = new Set([...Object.keys(routes), '/silencio/']);
 const files = (await walk(join(root, 'src'))).filter((path) =>
   ['.ts', '.tsx'].includes(extname(path)),
 );

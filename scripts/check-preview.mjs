@@ -49,6 +49,20 @@ function checkSecurity(response) {
   assert.match(response.headers.get('permissions-policy') ?? '', /camera=\(\)/);
 }
 
+const studioResponse = await get('/silencio/');
+assert.equal(studioResponse.status, 200, 'poster studio');
+checkSecurity(studioResponse);
+const studioPage = await studioResponse.text();
+const studioLocal = await readFile(new URL('../dist/silencio/index.html', import.meta.url), 'utf8');
+assert.ok(studioPage.includes('name="robots" content="noindex,follow"'));
+for (const [, asset] of studioLocal.matchAll(/(?:src|href)="(\/assets\/[^"]+\.(?:js|css))"/g)) {
+  assert.ok(studioPage.includes(asset), 'poster studio asset differs from the current build');
+  const response = await get(asset);
+  assert.equal(response.status, 200, asset);
+  assert.match(response.headers.get('content-type') ?? '', asset.endsWith('.js') ? /javascript/ : /text\/css/);
+}
+console.log('PASS /silencio/ and matching editor assets.');
+
 for (const path of routes) {
   const local = await readFile(new URL(`../dist/${path === '/' ? 'index' : path.slice(1)}.html`, import.meta.url), 'utf8');
   const response = await get(path);

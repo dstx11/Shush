@@ -3,7 +3,8 @@ import { verifiedMatchHref } from '../../data/verified-matches';
 import { formatDate } from '../../lib/premier';
 import { SignatureInk } from '../ui/SignatureIntro';
 import { SceneLight } from '../motion/SceneLight';
-import { useState, type CSSProperties } from 'react';
+import { useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { useQuietMotion } from '../../hooks/useQuietMotion';
 import { AppLink } from '../ui/AppLink';
 import { Button } from '../ui/Button';
 import { ArrowIcon } from '../ui/ArrowIcon';
@@ -19,10 +20,22 @@ export function CoreHero() {
   const featured = getHomePlayers();
   const [active, setActive] = useState(1);
   const cover = featured[active];
+  const quiet = useQuietMotion();
+  const light = useRef<HTMLSpanElement>(null);
+  const release = useRef(0);
+  function illuminate(event: PointerEvent) {
+    const line = light.current;
+    if (!line || !event.isPrimary || (event.target as Element).closest('a')) return;
+    line.style.translate = `${event.clientX * .24}px ${event.clientY * .1}px`;
+    line.classList.add('lit');
+    clearTimeout(release.current);
+    release.current = window.setTimeout(() => line.classList.remove('lit'), 155);
+  }
   return <section id="top" className="lux-hero" aria-labelledby="hero-title">
-    <div className="campaign-stage">
+    <div className="campaign-stage" onPointerMove={illuminate} onPointerDown={illuminate}>
       <SceneLight material="silk" />
       <div className="campaign-masthead" aria-hidden="true">SHUSH</div>
+      {!quiet && <span ref={light} className="silence-line" aria-hidden="true" />}
       <div className="campaign-sitter" key={cover.id} style={{ '--silhouette': `url("/assets/campaign/${cover.id}-mask.svg")` } as CSSProperties} aria-hidden="true">
         <PlayerPortrait player={cover} eager decorative sizes="(max-width: 767px) min(132vw, clamp(423px, 61.41svh, 615px)), (max-height: 600px) min(72vw, 440px), min(72vw, clamp(550px, 73svh, 800px))" />
       </div>

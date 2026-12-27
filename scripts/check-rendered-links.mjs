@@ -35,6 +35,15 @@ export async function checkRenderedLinks(dist) {
         errors.push(path + ': incorrect profile metadata or selected player');
     }
   }
+  const studio = await readFile(join(dist, 'silencio/index.html'), 'utf8');
+  pages.set('/silencio/', { html: studio, ids: new Set() });
+  if (!pages.get('/').html.includes('href="/silencio/"') ||
+      !studio.includes('name="robots" content="noindex,follow"') ||
+      !studio.includes('href="/esports/valorant/roster"') ||
+      !studio.includes('id="screen"')) errors.push('Incomplete poster studio or missing entry link');
+  for (const [, asset] of studio.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)) {
+    await access(join(dist, asset.slice(1)));
+  }
   function checkTarget(from, href) {
     const url = new URL(href.replaceAll('&amp;', '&'), origin + from);
     if (url.origin !== origin || url.pathname.startsWith('/assets/')) return;

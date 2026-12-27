@@ -79,6 +79,7 @@ function TeamSheet() {
           <button type="button" aria-controls="lineup-strip" aria-label="Jogador seguinte" onClick={() => step(1)}>›</button>
         </div>}
         <span role="status">{role ? `${lineup.length} de ${players.length} jogadores` : `${players.length} jogadores`}</span>
+        <a href="/silencio/">Criar um cartaz <ArrowIcon /></a>
         <AppLink href="/esports/valorant/roster">Explorar o plantel <ArrowIcon /></AppLink>
       </footer>
     </section>

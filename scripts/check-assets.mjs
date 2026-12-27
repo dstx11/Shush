@@ -7,6 +7,7 @@ const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 const publicRoot = join(projectRoot, 'public');
 const sourceFiles = [
   join(projectRoot, 'index.html'),
+  ...(await walk(join(projectRoot, 'silencio'))).filter(path => /\.(html|css|js)$/.test(path)),
   ...(await walk(join(projectRoot, 'src'))).filter((path) =>
     ['.ts', '.tsx', '.css', '.html'].includes(extname(path)),
   ),

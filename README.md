@@ -96,3 +96,9 @@ The current greenfield design, rendered alternatives, implementation decisions a
 Nocturne Atelier uses a purple-black editorial identity with authentic portrait compositions, expressive serif/sans typography and tactile controls. Home, Roster, Premier, Creators and About each have a distinct layout; Solstice gives the Christmas campaign a related cover around its original single interactive tree. Three rendered alternatives live in [design explorations](docs/design-explorations/README.md). The calendar exports published Lisbon windows as tentative events, without implying confirmed fixtures or playoff participation.
 
 Twelve active visual baselines protect the Home viewport, active player, About introduction and three Christmas scenes at desktop 1366px and mobile 390px. They use the pinned CI Linux Chromium environment, fonts-ready rendering and a fixed clock; macOS/Windows rendering may differ. Snapshot updates are disabled by default. For an intentional design change, generate candidates with `pnpm exec playwright test visual.spec.ts --update-snapshots`, inspect the diffs and commit the reviewed images. All five public route screenshots remain available separately at every QA width.
+
+### Estúdio de cartazes
+
+Em `/silencio/`, o retrato ou o plantel completo podem ser guardados num PNG de 1080 × 1350. O botão de luz percorre esquerda, centro, direita e automático. Um toque prolongado no retrato fixa uma escolha personalizada. Também estão disponíveis as setas e, com o seletor focado, as teclas 1 a 7. A ligação `/silencio/?player=th0maz7` abre o jogador indicado e o logótipo permite regressar ao plantel.
+
+O estúdio é um documento auxiliar sem indexação, fora da navegação e do sitemap. Reutiliza `src/data/players.ts`, os sete recortes e a preferência de movimento. Para verificar a integração, corre `pnpm run validate` e `pnpm run test:browser silencio.spec.ts`.

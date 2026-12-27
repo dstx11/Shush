@@ -12,13 +12,38 @@ const walk=dir=>readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()
 const all=walk(dist).filter(path=>/\.(js|css)$/.test(path));
 const compressed=path=>gzipSync(readFileSync(path)).length;
 const sum=paths=>paths.reduce((total,path)=>total+compressed(path),0);
-const js=sum(all.filter(path=>path.endsWith('.js')));
-const css=sum(all.filter(path=>path.endsWith('.css')));
+// The poster editor is an independent HTML document. Keep all shared chunks,
+// even those used by both pages, within the original React application limits.
+const studio = manifest['silencio/index.html'];
+if (!studio?.isEntry || studio.css?.length !== 1) throw new Error('Missing poster studio entry');
+const studioJs = join(dist, studio.file);
+const studioCss = join(dist, studio.css[0]);
+const app = all.filter(path => path !== studioJs && path !== studioCss);
+const js=sum(app.filter(path=>path.endsWith('.js')));
+const css=sum(app.filter(path=>path.endsWith('.css')));
+const studioFiles = new Set([studioJs,studioCss]);
+function collect(key) {
+  const part = manifest[key];
+  const file = join(dist,part.file);
+  if (studioFiles.has(file)) return;
+  studioFiles.add(file);
+  for (const css of part.css ?? []) studioFiles.add(join(dist,css));
+  for (const child of part.imports ?? []) collect(child);
+}
+for (const part of studio.imports ?? []) collect(part);
+for (const [key,part] of Object.entries(manifest)) {
+  if (key !== 'silencio/index.html' && ([...(part.imports ?? []), ...(part.dynamicImports ?? [])].includes('silencio/index.html') ||
+      part.css?.includes(studio.css[0]))) throw new Error('Poster studio must load only on explicit navigation');
+}
 const coreCss=sum(entry.css.map(path=>join(dist,path)));
 const christmasCss=sum(campaign.css.map(path=>join(dist,path)));
 const kb=n=>(n/1024).toFixed(2);
-console.log('Build budget (gzipped): all JS '+kb(js)+' kB; base CSS '+kb(coreCss)+' kB; Christmas-only CSS '+kb(christmasCss)+' kB; all CSS '+kb(css)+' kB');
+console.log('React app budget (gzipped): all JS '+kb(js)+' kB; base CSS '+kb(coreCss)+' kB; Christmas-only CSS '+kb(christmasCss)+' kB; all CSS '+kb(css)+' kB');
 const failures=[];
+const studioSize = sum([...studioFiles]);
+if(sum(all)>194*1024) failures.push('Combined distribution exceeds 194 KiB gzip');
+console.log('Poster studio only, including imports: '+kb(studioSize)+' KiB gzip. Combined JS and CSS on disk: '+kb(sum(all))+' KiB gzip.');
+if(studioSize>16*1024 || compressed(studioJs)>11*1024 || compressed(studioCss)>3*1024) failures.push('Poster studio exceeds its independent budget');
 if(js>135*1024) failures.push('All JS exceeds 135 kB gzip');
 // The public startup budget remains separate from LAB, a lazy on-demand experiment chunk.
 if(coreCss>15.5*1024)failures.push('Base stylesheet exceeds 15.5 kB gzip');

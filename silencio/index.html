@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#090810" />
+    <title>SHUSH — Depois do ruído</title>
+    <meta name="robots" content="noindex,follow" />
+    <link rel="icon" href="/assets/brand/shush-logo-small.webp" />
+    <link rel="stylesheet" href="./studio.css" />
+  </head>
+  <body>
+    <main>
+      <h1 class="sr">SHUSH. Depois do ruído.</h1>
+      <section id="stage" aria-label="Cartazes interativos da SHUSH">
+        <canvas id="screen" aria-describedby="hint" role="img" aria-label="Plantel da SHUSH"></canvas>
+        <p id="hint" class="sr">
+          Seleciona um jogador nos retratos ou com as setas. Usa o botão de luz para escolher a posição ou mantém
+          o retrato premido para fixar a iluminação. O cartaz fica em formato PNG.
+        </p>
+        <header>
+          <a id="back" aria-label="Voltar ao plantel" href="/esports/valorant/roster"
+            ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg
+            ><img id="logo" alt="SHUSH" src="/assets/brand/shush-logo-small.webp"
+          /></a>
+          <div class="word">Valorant &nbsp; / &nbsp; Portugal</div>
+          <div class="tools">
+            <button
+              id="light"
+              data-position="auto"
+              aria-label="Mudar posição da luz"
+              title="Mudar posição da luz"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="7" />
+                <path
+                  d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5M4.2 19.8l1.5-1.5m12.6-12.6 1.5-1.5"
+                />
+                <circle class="dot" cx="12" cy="12" r="2" fill="currentColor" />
+              </svg>
+            </button>
+            <button id="toggle" aria-pressed="false" aria-label="Reduzir movimento" title="Reduzir movimento">
+              <svg class="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="2.8" /></svg
+              ><svg class="play" viewBox="0 0 24 24"><path d="M6 4l13 8-13 8z" /></svg>
+            </button>
+            <button id="save" aria-label="Guardar cartaz" title="Guardar cartaz">
+              <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></svg
+              ><span>Guardar cartaz</span>
+            </button>
+            <button id="all" aria-pressed="false">
+              <svg viewBox="0 0 20 20"><path d="M2 4v12M6 4v12M10 4v12M14 4v12M18 4v12" stroke-width="2.2" /></svg
+              ><span>Os sete</span>
+            </button>
+          </div>
+        </header>
+        <button id="hold" aria-label="Ativar pulso de luz">
+          <svg viewBox="0 0 26 20"><path d="M1 9v2M5 6v8M9 3v14M13 1v18M17 6v8M21 5v10M25 9v2" /></svg
+          ><span>Mantém premido para criar ruído</span>
+        </button>
+        <div id="opening">
+          <p id="prepare">Cartazes SHUSH</p>
+          <noscript
+            >Ativa o JavaScript para personalizar os cartazes ou
+            <a href="/esports/valorant/roster">visita o plantel</a>.</noscript
+          ><a id="retry" href="" hidden>Tentar novamente</a>
+        </div>
+        <div role="status" id="status"></div>
+      </section>
+      <nav class="picker" aria-label="Selecionar jogador"></nav>
+      <div aria-live="polite" class="sr" id="live"></div>
+    </main>
+    <script type="module" src="./studio.js"></script>
+  </body>
+</html>

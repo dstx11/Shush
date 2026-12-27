@@ -12,6 +12,17 @@
   position:relative; isolation:isolate; display:grid; align-items:end;
   min-height:clamp(550px,73svh,800px);
 }
+.silence-line {
+  position:absolute; pointer-events:none; inset:29% 0 auto -24%; height:104px;
+  background:linear-gradient(transparent 49%,#efdfff 50%,transparent 51%),
+    radial-gradient(ellipse closest-side,#f1d4ff 0%,#a15afec9 11%,#731bef61 48%,transparent) 0 0/50% 100%;
+  opacity:0; transform:scaleY(.035);
+  transition:transform .28s,opacity .28s .24s;
+}
+.silence-line.lit {
+  opacity:.94; transform:scaleY(1);
+  transition:transform .18s,opacity .14s,translate .14s ease-out;
+}
 .campaign-masthead {
   position:absolute; inset:2% 0 auto; color:#d7c9e1; text-align:center;
   font:800 clamp(1rem,25.4vw,32rem)/.88 var(--font-ui); letter-spacing:-.095em;
